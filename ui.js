@@ -88,7 +88,7 @@ function doClear(ids){
 }
 
 /* ----- mode pilih obrolan: tekan lama (atau klik kanan) ----- */
-let lpT=null,lpF=false,lx=0,ly=0;
+let lpT=null,lpF=false,lpAt=0,lx=0,ly=0;
 function toggleSel(id){SEL.has(id)?SEL.delete(id):SEL.add(id);draw(true)}
 function clearSel(){SEL.clear();draw(true)}
 function selAll(){document.querySelectorAll("#main .it[data-id]").forEach(e=>SEL.add(e.dataset.id));draw(true)}
@@ -110,8 +110,8 @@ function selArc(){
 }
 function selDel(){
   const ids=[...SEL];
-  if(!confirm("Bersihkan isi "+ids.length+" obrolan di perangkat ini? Pesan di perangkat teman tidak terhapus."))return;
-  SEL.clear();doClear(ids);toast("Obrolan dibersihkan.");
+  if(!confirm("Hapus semua pesan di "+ids.length+" obrolan ini dari perangkat ini? Pesan di perangkat teman tidak ikut terhapus."))return;
+  SEL.clear();doClear(ids);toast("Pesan obrolan dihapus.");
 }
 async function selRead(){
   closePops();const ids=[...SEL];SEL.clear();
@@ -124,11 +124,17 @@ async function selRead(){
   main.addEventListener("pointerdown",e=>{
     const it=e.target.closest(".it[data-id]");if(!it||(e.pointerType==="mouse"&&e.button!==0))return;
     lx=e.clientX;ly=e.clientY;stop();lpF=false;
-    lpT=setTimeout(()=>{lpF=true;toggleSel(it.dataset.id);try{navigator.vibrate?.(15)}catch{}},450);
+    lpT=setTimeout(()=>{lpT=null;lpF=true;lpAt=Date.now();toggleSel(it.dataset.id);try{navigator.vibrate?.(15)}catch{}},450);
   });
   main.addEventListener("pointermove",e=>{if(lpT&&Math.hypot(e.clientX-lx,e.clientY-ly)>10)stop()});
   ["pointerup","pointercancel","pointerleave","scroll"].forEach(t=>main.addEventListener(t,stop,true));
-  main.addEventListener("contextmenu",e=>{const it=e.target.closest(".it[data-id]");if(!it)return;e.preventDefault();stop();lpF=true;toggleSel(it.dataset.id)});
+  main.addEventListener("contextmenu",e=>{
+    const it=e.target.closest(".it[data-id]");if(!it)return;
+    e.preventDefault();stop();
+    /* di HP, tekan lama memicu timer DAN contextmenu: jangan pilih dua kali (itu membatalkan pilihan) */
+    if(Date.now()-lpAt<1200)return;
+    lpF=true;lpAt=Date.now();toggleSel(it.dataset.id);
+  });
 })();
 
 /* ----- daftar obrolan (menggantikan vChat bawaan) ----- */
