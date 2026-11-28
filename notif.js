@@ -3,10 +3,17 @@
 
 /* ----- Pengaturan (disimpan di perangkat ini) ----- */
 const SK="orbit-set";
-let S={notif:true,snd:true,ring:true,vol:.8,tone:"klasik",out:"",mic:"",theme:"dark",hide:false};
+let S={notif:true,snd:true,ring:true,vol:.8,tone:"klasik",out:"",mic:"",theme:"dark",hide:false,pal:"orbit",wall:"gradien",fs:"sedang",bub:"neon"};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||"{}"))}catch{}
 const saveS=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch{}};
-const applyTheme=()=>{document.documentElement.dataset.theme=S.theme||"dark";document.querySelector('meta[name=theme-color]')?.setAttribute("content",S.theme==="light"?"#fbfbff":"#070b2e")};
+const effMode=()=>{const t=S.theme||"dark";return t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t};
+const applyTheme=()=>{
+  const r=document.documentElement,d=r.dataset;
+  d.theme=S.theme||"dark";d.eff=effMode();d.pal=S.pal||"orbit";d.wall=S.wall||"gradien";d.fs=S.fs||"sedang";d.bub=S.bub||"neon";
+  const c=getComputedStyle(r).getPropertyValue("--side").trim()||(d.eff==="light"?"#fbfbff":"#070b2e");
+  document.querySelector('meta[name=theme-color]')?.setAttribute("content",c);
+};
+try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(S.theme==="auto")applyTheme()})}catch{}
 applyTheme();
 
 /* ----- Suara (WebAudio, tanpa file) ----- */
@@ -172,6 +179,7 @@ const NM=new Set(),NF=new Set();let seeded=false,lastSig="",pollM=null;
 async function notifyMsg(m){
   if(!me||m.recipient!==me.id||NM.has(m.id))return;NM.add(m.id);
   if(!seeded)return;
+  if(typeof MUTE!=="undefined"&&MUTE.has(m.sender))return;
   const name=await who(m.sender);
   if(/^📞 Panggilan (suara|video) ·/.test(m.body||""))return;
   if(peer===m.sender&&!away())return;

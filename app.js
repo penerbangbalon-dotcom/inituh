@@ -3,6 +3,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let me,prof,view="chat",peer=null,F=[],P={},M=[],found=null,ch,signup=false,U={},CH=[],TY={},TYO={},tyIn=null,seenT=null,profT=null,RP=null,lastTy=0;
 let HID=new Set();try{HID=new Set(JSON.parse(localStorage.getItem("orbit-hid")||"[]"))}catch{}
+let CLR={};try{CLR=JSON.parse(localStorage.getItem("orbit-clr")||"{}")}catch{}
+const clrHid=x=>{const p=x.sender===me?.id?x.recipient:x.sender;return !!CLR[p]&&x.created_at<=CLR[p]};
 const PBASE="id,code,username,display_name,avatar_url",PFULL=PBASE+",status_text,last_seen_at,hide_seen";let PC=PFULL;
 const hideSeen=()=>!!(typeof S!=="undefined"&&S.hide);
 const isOn=id=>{if(!me||id===me.id||hideSeen())return false;const p=P[id];return !!(p&&!p.hide_seen&&p.last_seen_at&&Date.now()-new Date(p.last_seen_at)<100000)};
@@ -69,7 +71,7 @@ async function boot(){
 async function refresh(){
   if(!me)return;
   const [f,m]=await Promise.all([sb.from("friendships").select("*"),sb.from("messages").select("*").order("created_at",{ascending:false}).limit(500)]);
-  F=f.data||[];M=(m.data||[]).filter(x=>!HID.has(x.id));
+  F=f.data||[];M=(m.data||[]).filter(x=>!HID.has(x.id)&&!clrHid(x));
   const ids=[...new Set(F.flatMap(x=>[x.requester,x.addressee]))].filter(i=>i!==me.id);
   await loadProfs(ids);
   P[me.id]=prof;

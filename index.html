@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
-<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("orbit-set")||"{}").theme||"dark"}catch{document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="tema.css">
+<script>try{var s=JSON.parse(localStorage.getItem("orbit-set")||"{}"),d=document.documentElement.dataset,t=s.theme||"dark";d.theme=t;d.eff=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;d.pal=s.pal||"orbit";d.wall=s.wall||"gradien";d.fs=s.fs||"sedang";d.bub=s.bub||"neon"}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.eff="dark"}</script>
 </head>
 <body>
 <div id="auth" class="f" hidden>
@@ -38,8 +39,19 @@
   <div class="side">
     <div class="top">
       <h2 class="sp" id="ttl">Obrolan</h2>
-      <button class="i" onclick="setOpen(true)" title="Menu" aria-label="Menu"><i data-ic="more"></i></button>
+      <button class="i" data-pop onclick="togPop('lm',lmBuild,event)" title="Menu" aria-label="Menu"><i data-ic="more"></i></button>
       <button class="fab" onclick="go('teman')" title="Obrolan baru" aria-label="Obrolan baru"><i data-ic="newchat"></i></button>
+      <div id="lm" class="pop" hidden></div>
+      <div id="selbar" class="selbar" hidden>
+        <button class="i" onclick="clearSel()" aria-label="Batal pilih"><i data-ic="back"></i></button>
+        <span class="cnt" id="selc"></span>
+        <button class="i" id="sb-fav" onclick="selFav()" title="Jadikan favorit"><i data-ic="pin"></i></button>
+        <button class="i" id="sb-del" onclick="selDel()" title="Bersihkan obrolan"><i data-ic="trash"></i></button>
+        <button class="i" id="sb-mute" onclick="selMute()" title="Bisukan notifikasi"><i data-ic="bellx"></i></button>
+        <button class="i" id="sb-arc" onclick="selArc()" title="Arsipkan"><i data-ic="archive"></i></button>
+        <button class="i" data-pop onclick="togPop('sm',smBuild,event)" title="Lainnya"><i data-ic="more"></i></button>
+        <div id="sm" class="pop" hidden></div>
+      </div>
     </div>
     <div id="nbn" class="nbn" hidden></div>
     <div id="sx">
@@ -51,6 +63,7 @@
       </div>
     </div>
     <div class="body" id="main"></div>
+    <button class="fab2" id="fab2" onclick="go('teman')" title="Obrolan baru" aria-label="Obrolan baru"><i data-ic="newchat"></i></button>
   </div>
   <div class="pane">
     <div id="ph" class="ph"><img src="icon-192.png" alt="" class="logo"><div>Orbit</div><div class="mu">Pilih obrolan untuk mulai mengobrol</div></div>
@@ -60,12 +73,16 @@
         <div id="ca"></div><div class="sp hd" id="chd" onclick="viewProfile(peer)"><div class="ell" id="ct"></div><div class="sub ell" id="cst"></div></div>
         <button class="i" onclick="startCall(true)" title="Panggilan video"><i data-ic="video"></i></button>
         <button class="i" onclick="startCall(false)" title="Panggilan suara"><i data-ic="phone"></i></button>
-        <button class="i" onclick="$('#cm').hidden=!$('#cm').hidden" title="Menu"><i data-ic="more"></i></button>
-        <div id="cm" class="pop" hidden onclick="this.hidden=true">
-          <button onclick="togFav(peer)" id="cmf">Tambah ke favorit</button>
-          <button onclick="report()">Laporkan</button>
-          <button onclick="block()" class="rd">Blokir</button>
-        </div>
+        <button class="i" data-pop onclick="togPop('cm',cmBuild,event)" title="Menu"><i data-ic="more"></i></button>
+        <div id="cm" class="pop" hidden></div>
+        <span id="cmf" hidden></span>
+      </div>
+      <div id="csb" class="csb" hidden>
+        <button class="i" onclick="csClose()" aria-label="Tutup pencarian"><i data-ic="back"></i></button>
+        <input id="csi" placeholder="Cari di obrolan" oninput="csRun()" autocomplete="off">
+        <span class="mu" id="csn"></span>
+        <button class="i" onclick="csGo(-1)" aria-label="Sebelumnya" style="transform:rotate(180deg)"><i data-ic="chev"></i></button>
+        <button class="i" onclick="csGo(1)" aria-label="Berikutnya"><i data-ic="chev"></i></button>
       </div>
       <div id="msgs"></div>
       <div class="bar" id="bar">
@@ -101,7 +118,7 @@
       <div class="row" style="margin-top:8px"><span class="sp mu" id="ps">Server notifikasi: belum dicek</span><button class="g s" onclick="pushTest()">Uji notifikasi</button></div>
     </div>
     <div class="card">
-      <div class="opt"><label class="sp" for="s-theme">Tema</label><select id="s-theme" onchange="chg()"><option value="dark">Gelap</option><option value="light">Terang</option><option value="auto">Ikuti perangkat</option></select></div>
+      <div class="opt"><span class="sp">Tema &amp; tampilan (warna, latar, ukuran teks)</span><button class="s" onclick="openLook()">🎨 Ubah</button><select id="s-theme" onchange="chg()" hidden><option value="dark">Gelap</option><option value="light">Terang</option><option value="auto">Ikuti perangkat</option></select></div>
       <div class="opt"><label class="sp" for="s-hide">Sembunyikan "terakhir dilihat" &amp; online (kamu juga tak bisa melihat milik teman)</label><input type="checkbox" id="s-hide" onchange="chg()"></div>
       <div class="opt"><label class="sp" for="s-notif">Notifikasi pesan &amp; undangan teman</label><input type="checkbox" id="s-notif" onchange="chg()"></div>
       <div class="opt"><label class="sp" for="s-snd">Suara pesan &amp; undangan</label><button class="g s" onclick="ding()">Coba</button><input type="checkbox" id="s-snd" onchange="chg()"></div>
@@ -150,6 +167,7 @@
 <div id="lc" class="ov" hidden onclick="if(event.target===this)$('#lc').hidden=true">
   <div class="sheet" id="lcb"></div>
 </div>
+<div id="ux" class="ov ovx" hidden onclick="if(event.target===this)uxClose()"><div class="sheet" id="uxb"></div></div>
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -158,5 +176,6 @@
 <script src="notif.js"></script>
 <script src="config.js"></script>
 <script src="calls.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

@@ -73,3 +73,12 @@ Tampilan baru mengikuti logo Orbit (biru tua, cyan, ungu) dengan bubble neon unt
 - Tab Panggilan: masuk, keluar, tak terjawab, ditolak, durasi, tombol telepon balik, dan badge merah untuk panggilan tak terjawab.
 - Ketuk foto profil mana pun (daftar, kontak, judul obrolan) untuk melihatnya besar.
 - Ikon aplikasi, ikon PWA, dan ikon APK sudah diganti dengan logo baru.
+
+## Tampilan baru ala WhatsApp (tema.css + ui.js)
+- Menu titik tiga di daftar obrolan: Panggilan grup, Tambah teman, Pesan berbintang, Baca semua, Diarsipkan, Tema & tampilan, Pengaturan, Keluar.
+- Menu titik tiga di obrolan: Info kontak, Cari, Favorit, Bisukan notifikasi, Tema obrolan, Bersihkan obrolan, Laporkan, Blokir. Menu kini selalu tampil di atas bubble dan menutup bila ketuk di luar.
+- Tekan lama sebuah obrolan untuk memilih (favorit/pin, bersihkan, bisukan, arsipkan). Tombol bulat obrolan baru ada di kanan bawah.
+- Tekan lama sebuah pesan: Balas, Salin, Beri bintang, Teruskan, Hapus.
+- Tema & tampilan: 7 warna (Orbit Neon, Samudra, Hutan, Senja, Sakura, Galaksi, Hitam Pekat) x mode Gelap/Terang/Otomatis, 6 latar obrolan, ukuran teks, gaya gelembung.
+- Favorit, arsip, bisukan, bintang, dan pembersihan obrolan tersimpan di perangkat ini saja (localStorage). Bisukan hanya menahan notifikasi di dalam aplikasi.
+- File baru: `tema.css`, `ui.js`. Tidak perlu SQL baru.
