@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -39,13 +40,15 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCb;
     private PermissionRequest pendingReq;
     private String[] pendingRes;
+    private GeolocationPermissions.Callback pendingGeo;
+    private String pendingGeoOrigin;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0B141A"));
+        web.setBackgroundColor(Color.parseColor("#050824"));
         setContentView(web);
 
         WebSettings s = web.getSettings();
@@ -70,6 +73,22 @@ public class MainActivity extends Activity {
             @Override
             public void onPermissionRequest(final PermissionRequest req) {
                 runOnUiThread(() -> handlePermission(req));
+            }
+
+            /** Kirim lokasi: minta izin lokasi Android lalu izinkan situs Orbit memakainya. */
+            @Override
+            public void onGeolocationPermissionsShowPrompt(final String origin, final GeolocationPermissions.Callback cb) {
+                runOnUiThread(() -> {
+                    if (!origin.contains(HOST)) { cb.invoke(origin, false, false); return; }
+                    if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                        cb.invoke(origin, true, false);
+                    } else {
+                        pendingGeoOrigin = origin;
+                        pendingGeo = cb;
+                        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION}, 3);
+                    }
+                });
             }
 
             @Override
@@ -134,6 +153,14 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
+        if (code == 3 && pendingGeo != null) {
+            boolean ok = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                    || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            pendingGeo.invoke(pendingGeoOrigin, ok, false);
+            pendingGeo = null;
+            pendingGeoOrigin = null;
+            return;
+        }
         if (code != 2 || pendingReq == null) return;
         List<String> ok = new ArrayList<>();
         for (String r : pendingRes) {
@@ -191,6 +218,7 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         web.evaluateJavascript(
                 "(function(){try{if(document.querySelector('#cl:not([hidden])'))return 'call';"
+                        + "var o=[].slice.call(document.querySelectorAll('.ov:not([hidden])')).filter(function(e){return e.id!=='cl'}).pop();if(o){o.hidden=true;return 'ov'}"
                         + "if(document.getElementById('app').classList.contains('op')){back();return 'back'}}catch(e){}return 'exit'})()",
                 v -> { if (v != null && v.contains("exit")) moveTaskToBack(true); });
     }

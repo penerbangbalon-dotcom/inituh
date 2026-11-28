@@ -3,10 +3,10 @@
 
 /* ----- Pengaturan (disimpan di perangkat ini) ----- */
 const SK="orbit-set";
-let S={notif:true,snd:true,ring:true,vol:.8,tone:"klasik",out:"",mic:"",theme:"dark"};
+let S={notif:true,snd:true,ring:true,vol:.8,tone:"klasik",out:"",mic:"",theme:"dark",hide:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||"{}"))}catch{}
 const saveS=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch{}};
-const applyTheme=()=>{document.documentElement.dataset.theme=S.theme||"dark";document.querySelector('meta[name=theme-color]')?.setAttribute("content",S.theme==="light"?"#ffffff":"#161717")};
+const applyTheme=()=>{document.documentElement.dataset.theme=S.theme||"dark";document.querySelector('meta[name=theme-color]')?.setAttribute("content",S.theme==="light"?"#fbfbff":"#070b2e")};
 applyTheme();
 
 /* ----- Suara (WebAudio, tanpa file) ----- */
@@ -203,7 +203,7 @@ async function pollAll(){
   const [m,f]=await Promise.all([sb.from("messages").select("*").order("created_at",{ascending:false}).limit(30),sb.from("friendships").select("*")]);
   if(m.error||f.error)return;
   const ms=(m.data||[]).slice().reverse(),fs=f.data||[];
-  const sg=ms.map(x=>x.id+(x.read_at?"r":"")).join()+"|"+fs.map(x=>x.id+x.status).join();
+  const sg=ms.map(x=>x.id+(x.read_at?"r":"")+(x.deleted_at?"d":"")).join()+"|"+fs.map(x=>x.id+x.status).join();
   for(const x of ms)await notifyMsg(x);
   for(const x of fs){
     if(x.status==="pending"&&x.addressee===me.id)await notifyFriend(x,"in");
@@ -225,14 +225,14 @@ function setOpen(v){
   $("#set").hidden=!v;if(!v)return;
   $("#ns").textContent=permText();
   $("#nbtn").hidden=!!window.OrbitNative||!("Notification" in window)||Notification.permission==="granted";
-  $("#s-notif").checked=S.notif;$("#s-snd").checked=S.snd;$("#s-ring").checked=S.ring;
+  $("#s-notif").checked=S.notif;$("#s-hide").checked=!!S.hide;$("#s-snd").checked=S.snd;$("#s-ring").checked=S.ring;
   $("#s-vol").value=Math.round(S.vol*100);$("#s-theme").value=S.theme||"dark";$("#ps").textContent=PS.msg;
   fillDevs(false);
   const sel=$("#s-tone");sel.innerHTML=Object.entries(TONES).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join("");sel.value=S.tone;
 }
 function chg(){
-  S.notif=$("#s-notif").checked;S.snd=$("#s-snd").checked;S.ring=$("#s-ring").checked;
+  S.notif=$("#s-notif").checked;S.hide=$("#s-hide").checked;S.snd=$("#s-snd").checked;S.ring=$("#s-ring").checked;
   S.vol=Math.max(.1,Math.min(1,$("#s-vol").value/100));S.tone=$("#s-tone").value;
   S.out=$("#s-out").value;S.mic=$("#s-mic").value;S.theme=$("#s-theme").value;applyTheme();applyOut();
-  saveS();
+  saveS();if(typeof seenBeat==="function")seenBeat();if(typeof draw==="function"&&me){draw(true)}
 }

@@ -56,3 +56,20 @@ Yang perlu disiapkan sekali:
 4. GitHub > Actions > **Bangun APK Orbit** > Run workflow. Hasil: Releases > "Orbit APK terbaru" (unduh dari HP).
 Cek: buka `/api/push` — `firebase_oauth_ok` harus `true`; setelah APK dipasang dan masuk akun, `jumlah_android_terdaftar` bertambah. Di APK, Pengaturan > "Uji notifikasi" mengirim ke HP itu.
 `android/app/google-services.json` milik proyek Firebase `orbit-ccea2` (paket `id.orbit.obrolan`). Kunci tanda tangan APK: `android/orbit.jks`.
+
+## Pembaruan: tampilan neon + fitur baru
+Tampilan baru mengikuti logo Orbit (biru tua, cyan, ungu) dengan bubble neon untuk tema Gelap dan Terang (Pengaturan > Tema). Posisi menu tidak berubah; ditambah satu tab **Panggilan**.
+
+**Pasang (urutan penting):**
+1. Supabase > SQL Editor: jalankan `perbaikan-fitur-baru.sql` (aman diulang). Tanpa ini, pesan biasa tetap jalan, tetapi balas/hapus/lokasi/kontak/status/terakhir dilihat/riwayat panggilan akan menampilkan pesan galat.
+2. Unggah SEMUA isi folder ini ke GitHub (menimpa file lama). Vercel otomatis memperbarui web.
+3. APK: karena `android/` berubah (izin lokasi), GitHub Actions otomatis membangun APK baru; unduh dari Releases > "Orbit APK terbaru" lalu pasang di atas yang lama.
+
+**Fitur:**
+- Balas pesan & hapus pesan: tekan lama sebuah pesan (di komputer: klik kanan). Pilihan: Balas, Salin, Hapus untuk saya, Hapus untuk semua orang (hanya pesan milik sendiri). Ketuk kutipan balasan untuk melompat ke pesan asli.
+- "mengetik…", online, dan "terakhir dilihat" di judul obrolan dan daftar obrolan. Bisa disembunyikan di Pengaturan (berlaku timbal balik).
+- Ikon klip: Foto/File, Lokasi (kartu peta + tombol "Buka di Peta"), dan Kontak (kirim kontak temanmu atau "Kontak saya"; penerima bisa langsung "Tambah teman").
+- Status ("Sibuk", "Di kantor", dll.) diatur di tab Profil, tampil di tab Kontak.
+- Tab Panggilan: masuk, keluar, tak terjawab, ditolak, durasi, tombol telepon balik, dan badge merah untuk panggilan tak terjawab.
+- Ketuk foto profil mana pun (daftar, kontak, judul obrolan) untuk melihatnya besar.
+- Ikon aplikasi, ikon PWA, dan ikon APK sudah diganti dengan logo baru.

@@ -264,7 +264,7 @@ async function acceptCall(){
   [...c.joined].forEach(id=>connectTo(c,id));
   showCall();
 }
-function declineCall(){const c=CL;if(!c)return;sig(c.host,{t:"decline"},c.cid);finish(c,"error")}
+function declineCall(){const c=CL;if(!c)return;c.declined=true;sig(c.host,{t:"decline"},c.cid);finish(c,"error")}
 function hangup(){
   const c=CL;if(!c)return;
   if(c.dir==="in"&&!c.live)return declineCall();
@@ -282,6 +282,7 @@ function finish(c,why){
   Object.values(c.pp).forEach(pr=>{clearTimeout(pr.dt);try{pr.pc.close()}catch{}});c.pp={};
   $("#lv").srcObject=null;
   const dur=c.t0?Date.now()-c.t0:0;
+  logCall(c,why,dur);
   if(CL===c)CL=null;
   showCall();
   if(why!=="error"&&why!=="cancel"&&S.ring&&(dur||c.dir==="out"))endBeep();
@@ -291,6 +292,22 @@ function finish(c,why){
     const body=dur?`📞 Panggilan ${c.video?"video":"suara"} · ${fmt(dur)}`:why==="declined"?"📵 Panggilan ditolak":["cancel","noanswer","busy"].includes(why)?"📵 Panggilan tidak terjawab":null;
     if(body)sb.from("messages").insert({sender:me.id,recipient:others(c)[0],body}).then(()=>refresh());
   }
+}
+
+/* ----- Riwayat panggilan (tab Panggilan): disimpan per pemilik di tabel call_history ----- */
+async function logCall(c,why,dur){
+  try{
+    if(!me||c.logged)return;c.logged=true;
+    let status;
+    if(dur>0)status="answered";
+    else if(c.dir==="in")status=(c.declined||why==="error")?"declined":why==="cancel"?"missed":why==="failed"?"failed":"missed";
+    else status=why==="declined"?"declined":why==="failed"?"failed":why==="error"?null:"noanswer";
+    if(!status)return;
+    const grp=c.members.length>2,id=grp?null:others(c)[0];
+    const {error}=await sb.from("call_history").insert({owner:me.id,peer:id||null,peer_name:grp?null:nmx(id),is_group:grp,direction:c.dir,video:!!c.video,status,duration:Math.round(dur/1000)});
+    if(error)console.warn("riwayat panggilan:",error.message);
+    else if(typeof loadCalls==="function")loadCalls();
+  }catch(e){console.warn("riwayat panggilan",e)}
 }
 
 /* ----- Nada tunggu untuk penelepon ----- */
