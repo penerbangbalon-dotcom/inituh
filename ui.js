@@ -51,6 +51,7 @@ function cmBuild(){
   if(!peer)return;
   $("#cm").innerHTML=
     mi("viewProfile(peer)","Info kontak")
+   +mi("nickOpen(peer)","Ubah nama kontak")
    +mi("csOpen()","Cari")
    +mi("togFav(peer)",FAV.has(peer)?"Hapus dari favorit":"Tambah ke favorit")
    +mi("togMute(peer)",MUTE.has(peer)?"Aktifkan notifikasi":"Bisukan notifikasi")
@@ -62,7 +63,7 @@ function cmBuild(){
 }
 /* menu lainnya di mode pilih */
 function smBuild(){
-  $("#sm").innerHTML=mi("selAll()","Pilih semua")+mi("selRead()","Tandai sudah dibaca");
+  $("#sm").innerHTML=(SEL.size===1?mi("nickOpen([...SEL][0])","Ubah nama kontak"):"")+mi("selAll()","Pilih semua")+mi("selRead()","Tandai sudah dibaca");
 }
 function logoutAsk(){if(confirm("Keluar dari Orbit di perangkat ini?"))logout()}
 async function readAll(){
@@ -145,7 +146,7 @@ vChat=function(){
   const arcN=l.filter(x=>ARC.has(x.id)).length;
   if(chip==="arc")l=l.filter(x=>ARC.has(x.id));else if(!q)l=l.filter(x=>!ARC.has(x.id));
   if(chip==="unread")l=l.filter(x=>x.un);if(chip==="fav")l=l.filter(x=>FAV.has(x.id));
-  if(q)l=l.filter(x=>nm(x.id).toLowerCase().includes(q));
+  if(q)l=l.filter(x=>(nm(x.id)+" "+(P[x.id]?.display_name||"")).toLowerCase().includes(q));
   l.sort((a,b)=>(FAV.has(b.id)-FAV.has(a.id))||(b.last?.created_at||"").localeCompare(a.last?.created_at||""));
   const head=chip==="arc"?`<div class="arh" onclick="setChip('all')">${ic("back",22)}<b>Diarsipkan</b></div>`
     :(arcN&&!q&&chip==="all"?`<div class="arr" onclick="setChip('arc')">${ic("archive",22)}<b class="sp">Diarsipkan</b><span class="mu">${arcN}</span></div>`:"");
@@ -283,3 +284,28 @@ addEventListener("keydown",e=>{
   closePops();if(!$("#ux").hidden)uxClose();else if(SEL.size)clearSel();else csClose();
 });
 uiSync();
+
+/* ----- Ubah nama kontak (nama panggilan, hanya terlihat olehmu di perangkat ini) ----- */
+function nickOpen(id){
+  id=id||peer;if(!id||id===me.id)return;
+  pvClose();
+  const real=P[id]?.display_name||"Pengguna";
+  uxOpen(uxHead("Ubah nama kontak")+`<div class="mu" style="margin-bottom:10px">Nama asli: <b>${esc(real)}</b>. Nama yang kamu isi hanya terlihat olehmu di perangkat ini.</div>
+    <input id="nki" maxlength="40" value="${esc(NICK[id]||"")}" placeholder="${esc(real)}" autocomplete="off" onkeydown="if(event.key==='Enter')nickSave('${esc(id)}')">
+    <div class="row" style="margin-top:12px"><button class="sp" onclick="nickSave('${esc(id)}')">Simpan</button>${NICK[id]?`<button class="g" onclick="nickSave('${esc(id)}',true)">Kembalikan nama asli</button>`:""}</div>`);
+  SEL.clear();setTimeout(()=>{const i=$("#nki");if(i){i.focus();i.select()}},60);
+}
+function nickSave(id,reset){
+  const v=reset?"":($("#nki").value||"").trim();
+  if(v)NICK[id]=v;else delete NICK[id];
+  sv("orbit-nick",NICK);uxClose();
+  if(peer===id){$("#ct").textContent=nm(id);$("#ca").innerHTML=av(id,"sm");$("#msgs").dataset.sig=""}
+  draw(true);toast(v?"Nama kontak disimpan.":"Nama asli dikembalikan.");
+}
+const _vp=viewProfile;
+viewProfile=function(id){
+  _vp(id);
+  const p=P[id],inf=document.querySelector("#pvb .inf");
+  if(!p||!inf||id===me.id||!friends().includes(id))return;
+  inf.insertAdjacentHTML("beforeend",(NICK[id]?`<div class="mu" style="margin-top:6px">Nama asli: ${esc(p.display_name||"")}</div>`:"")+`<div class="row"><button class="g" onclick="nickOpen('${esc(id)}')">✏️ Ubah nama kontak</button></div>`);
+};

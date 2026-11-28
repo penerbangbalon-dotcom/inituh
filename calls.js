@@ -23,7 +23,7 @@ const MAXP=5;
 
 let CL=null,inbox=null,sq=Promise.resolve(),rb=null,PI={},sigErr="",seenSig=new Set(),pollS=null;
 const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
-const nmx=id=>P[id]?.display_name||CL?.names?.[id]||"Pengguna";
+const nmx=id=>NICK[id]||P[id]?.display_name||CL?.names?.[id]||"Pengguna";
 const avx=(id,c="")=>{const u=P[id]?.avatar_url;return `<div class="av ${c}"${u?` style="background-image:url('${esc(u)}')"`:""}>${u?"":esc((nmx(id)[0]||"?").toUpperCase())}</div>`};
 const others=c=>c.members.filter(m=>m!==me.id);
 const PEND=["calling","ringing"];
@@ -181,7 +181,7 @@ async function startCall(video,ids){
   if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)return toast("Browser ini belum mendukung panggilan (butuh HTTPS).");
   ac();
   if(S.ring){dialBeep();rbStart()}
-  const names={[me.id]:prof.display_name};ids.forEach(id=>names[id]=nm(id));
+  const names={[me.id]:prof.display_name};ids.forEach(id=>names[id]=P[id]?.display_name||"Pengguna");
   const c=CL={cid:crypto.randomUUID(),host:me.id,dir:"out",video,members:[me.id,...ids],names,state:"ring",live:true,pp:{},ib:{},joined:new Set(),st:{}};
   ids.forEach(id=>c.st[id]="calling");
   showCall();

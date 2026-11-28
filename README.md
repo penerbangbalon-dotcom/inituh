@@ -82,3 +82,4 @@ Tampilan baru mengikuti logo Orbit (biru tua, cyan, ungu) dengan bubble neon unt
 - Tema & tampilan: 7 warna (Orbit Neon, Samudra, Hutan, Senja, Sakura, Galaksi, Hitam Pekat) x mode Gelap/Terang/Otomatis, 6 latar obrolan, ukuran teks, gaya gelembung.
 - Favorit, arsip, bisukan, bintang, dan pembersihan obrolan tersimpan di perangkat ini saja (localStorage). Bisukan hanya menahan notifikasi di dalam aplikasi.
 - File baru: `tema.css`, `ui.js`. Tidak perlu SQL baru.
+- Ubah nama kontak: Info kontak > "Ubah nama kontak", atau menu ⋮ di obrolan, atau tekan lama obrolan lalu ⋮. Nama panggilan hanya tersimpan di perangkat ini dan tidak terlihat oleh teman.
