@@ -83,3 +83,9 @@ Tampilan baru mengikuti logo Orbit (biru tua, cyan, ungu) dengan bubble neon unt
 - Favorit, arsip, bisukan, bintang, dan pembersihan obrolan tersimpan di perangkat ini saja (localStorage). Bisukan hanya menahan notifikasi di dalam aplikasi.
 - File baru: `tema.css`, `ui.js`. Tidak perlu SQL baru.
 - Ubah nama kontak: Info kontak > "Ubah nama kontak", atau menu ⋮ di obrolan, atau tekan lama obrolan lalu ⋮. Nama panggilan hanya tersimpan di perangkat ini dan tidak terlihat oleh teman.
+
+## Batch 2 (tema neon, geser balas, kunci PIN)
+- Balas pesan: geser pesan ke kanan (tombol Balas di menu tekan-lama dihapus).
+- Tema baru: Biru & Pink, Biru Neon, Hijau Neon. Warna gelembung bisa dipilih terpisah dari tema (Biru neon, Pink neon, Hijau neon, Biru-Pink).
+- Animasi pesan baru (Pop / Meluncur) dan bingkai avatar (Cahaya / Cincin).
+- Privasi & keamanan: kunci aplikasi dengan PIN 4-6 angka (kunci otomatis Langsung / 1 / 5 menit) dan Chat Terkunci. PIN hanya tersimpan di perangkat; keluar dari akun mereset kunci.

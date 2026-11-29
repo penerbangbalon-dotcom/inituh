@@ -3,13 +3,13 @@
 
 /* ----- Pengaturan (disimpan di perangkat ini) ----- */
 const SK="orbit-set";
-let S={notif:true,snd:true,ring:true,vol:.8,tone:"klasik",out:"",mic:"",theme:"dark",hide:false,pal:"orbit",wall:"gradien",fs:"sedang",bub:"neon"};
+let S={notif:true,snd:true,ring:true,vol:.8,tone:"klasik",out:"",mic:"",theme:"dark",hide:false,pal:"orbit",wall:"gradien",fs:"sedang",bub:"neon",bc:"auto",av:"polos",anim:"pop",lockauto:1};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||"{}"))}catch{}
 const saveS=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch{}};
 const effMode=()=>{const t=S.theme||"dark";return t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t};
 const applyTheme=()=>{
   const r=document.documentElement,d=r.dataset;
-  d.theme=S.theme||"dark";d.eff=effMode();d.pal=S.pal||"orbit";d.wall=S.wall||"gradien";d.fs=S.fs||"sedang";d.bub=S.bub||"neon";
+  d.theme=S.theme||"dark";d.eff=effMode();d.pal=S.pal||"orbit";d.wall=S.wall||"gradien";d.fs=S.fs||"sedang";d.bub=S.bub||"neon";d.bc=S.bc||"auto";d.av=S.av||"polos";d.anim=S.anim||"pop";
   const c=getComputedStyle(r).getPropertyValue("--side").trim()||(d.eff==="light"?"#fbfbff":"#070b2e");
   document.querySelector('meta[name=theme-color]')?.setAttribute("content",c);
 };
@@ -183,7 +183,7 @@ async function notifyMsg(m){
   const name=await who(m.sender);
   if(/^📞 Panggilan (suara|video) ·/.test(m.body||""))return;
   if(peer===m.sender&&!away())return;
-  const txt=lbl(m);
+  const txt=(typeof LOCKED!=="undefined"&&LOCKED.has(m.sender))?"Pesan baru":lbl(m);
   if(S.snd)ding();
   if(away())sysNotify(name,txt,"msg-"+m.sender);else toast("💬 "+name+": "+txt);
 }
