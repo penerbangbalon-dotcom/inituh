@@ -4,7 +4,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let me,prof,view="chat",peer=null,F=[],P={},M=[],found=null,ch,signup=false,U={},CH=[],TY={},TYO={},tyIn=null,seenT=null,profT=null,RP=null,lastTy=0;
 let HID=new Set();try{HID=new Set(JSON.parse(localStorage.getItem("orbit-hid")||"[]"))}catch{}
 let CLR={};try{CLR=JSON.parse(localStorage.getItem("orbit-clr")||"{}")}catch{}
-const clrHid=x=>{const p=x.sender===me?.id?x.recipient:x.sender;return !!CLR[p]&&x.created_at<=CLR[p]};
+const clrHid=x=>{const p=x.sender===me?.id?x.recipient:x.sender;return (!!CLR[p]&&x.created_at<=CLR[p])||(typeof ttlHid==="function"&&ttlHid(x))};
 const PBASE="id,code,username,display_name,avatar_url",PFULL=PBASE+",status_text,last_seen_at,hide_seen";let PC=PFULL;
 const hideSeen=()=>!!(typeof S!=="undefined"&&S.hide);
 const isOn=id=>{if(!me||id===me.id||hideSeen())return false;const p=P[id];return !!(p&&!p.hide_seen&&p.last_seen_at&&Date.now()-new Date(p.last_seen_at)<100000)};
@@ -26,7 +26,7 @@ const isVoice=x=>x?.file_path&&(x.file_type||"").startsWith("audio/");
 const vdur=x=>{const m=/(\d+):(\d\d)/.exec(x.body||"");return m?(+m[1]*60+ +m[2]):0};
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 /* label teks untuk pesan (daftar obrolan & notifikasi) */
-const lbl=x=>{if(!x)return"Mulai obrolan";if(x.deleted_at)return"🚫 Pesan ini telah dihapus";if(x.kind==="location")return"📍 Lokasi";if(x.kind==="contact")return"👤 Kontak: "+(x.meta?.name||"");if(!x.file_path)return x.body;const t=x.file_type||"";return t.startsWith("audio/")?"🎤 Pesan suara "+mmss(vdur(x)):t.startsWith("image/")?"📷 Foto":t.startsWith("video/")?"🎥 Video":"📄 "+(x.file_name||"File")};
+const lbl=x=>{if(!x)return"Mulai obrolan";if(x.deleted_at)return"🚫 Pesan ini telah dihapus";if(x.kind==="location")return"📍 Lokasi";if(x.kind==="contact")return"👤 Kontak: "+(x.meta?.name||"");if(x.kind==="sticker")return"🏷️ Stiker";if(!x.file_path)return x.body;const t=x.file_type||"";return t.startsWith("audio/")?"🎤 Pesan suara "+mmss(vdur(x)):t.startsWith("image/")?"📷 Foto":t.startsWith("video/")?"🎥 Video":"📄 "+(x.file_name||"File")};
 /* waktu gaya WhatsApp: jam / Kemarin / nama hari / tanggal */
 const lt=t=>{const d=new Date(t),n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),df=Math.round((a-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
   if(df<=0)return hm(t);if(df===1)return"Kemarin";if(df<7)return d.toLocaleDateString("id-ID",{weekday:"long"});return d.toLocaleDateString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric"})};
@@ -98,7 +98,7 @@ async function logout(){
   try{if(window.OrbitNative){const t=OrbitNative.getToken();if(t)await sb.rpc("drop_fcm_token",{p_token:t})}}catch{}
   sb.auth.signOut();
 }
-const TT={chat:"Obrolan",calls:"Panggilan",kontak:"Kontak",teman:"Tambah teman",prof:"Profil"};
+const TT={chat:"Obrolan",status:"Status",calls:"Panggilan",kontak:"Kontak",teman:"Tambah teman",prof:"Profil"};
 function draw(side=true){
   $("#me").innerHTML=av(me.id,"sm");document.querySelectorAll("#tabs button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
   const n=inc().length;$("#nb").hidden=!n;$("#nb").textContent=n;
@@ -107,7 +107,7 @@ function draw(side=true){
   if(side){
     const kq=$("#kq")?.value||"",q=$("#q")?.value||"";
     document.querySelectorAll("#chips button").forEach(b=>b.classList.toggle("on",b.dataset.c===chip));
-    $("#main").innerHTML=view==="chat"?vChat():view==="calls"?vCalls():view==="kontak"?vKontak():view==="teman"?vTeman():vProf();
+    $("#main").innerHTML=view==="chat"?vChat():view==="calls"?vCalls():view==="kontak"?vKontak():view==="teman"?vTeman():view==="status"&&typeof vStatus==="function"?vStatus():vProf();
     if(view==="teman"&&$("#q"))$("#q").value=q;
     if(view==="kontak"&&$("#kq")){$("#kq").value=kq;kfilter()}
     if(view==="prof"&&prof.code)new QRCode($("#qr"),{text:prof.code,width:150,height:150});

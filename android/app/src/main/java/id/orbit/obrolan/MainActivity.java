@@ -11,6 +11,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.app.DownloadManager;
 import android.provider.Settings;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -115,7 +117,16 @@ public class MainActivity extends Activity {
                 getSharedPreferences("orbit", MODE_PRIVATE).edit().putString("fcm", t).apply());
 
         handle(getIntent());
-        web.loadUrl(URL);
+        web.loadUrl(startUrl(getIntent()));
+    }
+
+    /** Link undangan https://orbit-obrolan.vercel.app/?add=KODE membuka Orbit langsung ke proses tambah teman. */
+    private String startUrl(Intent i) {
+        try {
+            Uri d = i == null ? null : i.getData();
+            if (d != null && HOST.equals(d.getHost())) return d.toString();
+        } catch (Exception ignored) { }
+        return URL;
     }
 
     /** Android 14+: izin layar penuh untuk panggilan masuk perlu diberikan pengguna (sekali). */
@@ -188,6 +199,14 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         handle(i);
+        try {
+            Uri d = i == null ? null : i.getData();
+            String add = d != null && HOST.equals(d.getHost()) ? d.getQueryParameter("add") : null;
+            if (add != null && web != null) {
+                String q = add.replaceAll("[^A-Za-z0-9_\\-]", "");
+                web.evaluateJavascript("try{localStorage.setItem('orbit-pendadd',JSON.stringify('" + q + "'));pendAdd()}catch(e){}", null);
+            }
+        } catch (Exception ignored) { }
     }
 
     /** Dibuka dari notifikasi panggilan: tampil di atas layar kunci dan segera cek undangan panggilan. */
@@ -236,6 +255,31 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String version() { return "2"; }
+        public String version() { return "3"; }
+
+        /** Unduh file (foto/video/dokumen) ke folder Download lewat DownloadManager. */
+        @JavascriptInterface
+        public void download(String url, String name, String mime) {
+            try {
+                if (url == null || !url.startsWith("https://")) return;
+                String fn = (name == null || name.trim().isEmpty()) ? "orbit-file" : name.replaceAll("[\\\\/:*?\"<>|]", "_");
+                DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
+                r.setTitle(fn);
+                r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Orbit/" + fn);
+                ((DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);
+            } catch (Exception ignored) { }
+        }
+
+        /** Bagikan teks (mis. link undangan) lewat menu bagikan Android. */
+        @JavascriptInterface
+        public void share(String text) {
+            try {
+                Intent s = new Intent(Intent.ACTION_SEND);
+                s.setType("text/plain");
+                s.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(s, "Bagikan lewat").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) { }
+        }
     }
 }

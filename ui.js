@@ -39,6 +39,7 @@ function lmBuild(){
   $("#lm").innerHTML=
     mi("openGroup()","Panggilan grup")
    +mi("go('teman')","Tambah teman"+(n?`<span class="mu">${n}</span>`:""))
+   +mi("shareInvite()","Undang teman (link)")
    +mi("starOpen()","Pesan berbintang")
    +mi("readAll()","Baca semua")
    +mi("go('chat');setChip('arc')","Diarsipkan"+(ARC.size?`<span class="mu">${ARC.size}</span>`:""))
@@ -59,6 +60,7 @@ function cmBuild(){
    +mi("togFav(peer)",FAV.has(peer)?"Hapus dari favorit":"Tambah ke favorit")
    +mi("togMute(peer)",MUTE.has(peer)?"Aktifkan notifikasi":"Bisukan notifikasi")
    +mi("openLook()","Tema obrolan")
+   +mi("ttlOpen()","Pesan sementara"+(typeof TTL!=="undefined"&&TTL[peer]?" ("+ttlLabel(TTL[peer])+")":""))
    +mi("lockToggle([peer])",LOCKED.has(peer)?"Buka kunci obrolan":"Kunci obrolan")
    +mi("clearChat(peer)","Bersihkan obrolan")
    +"<hr>"
@@ -163,7 +165,7 @@ vChat=function(){
     const tk=mine?`<span class="tk ${last.read_at?"rd":""}">${ic(last.read_at?"ticks":"tick",16)}</span>`:"";
     const ty=isTyping(id);
     const kind=last?.deleted_at?"":last?.kind==="location"?ic("loc",15):last?.kind==="contact"?ic("user",15):last?.file_path?(isVoice(last)?ic("mic",15):(last.file_type||"").startsWith("image/")?ic("photo",15):ic("doc",15)):"";
-    const txt=last?.deleted_at?"Pesan ini telah dihapus":last?.kind==="location"?"Lokasi":last?.kind==="contact"?"Kontak: "+(last.meta?.name||""):last?.file_path?(isVoice(last)?"Pesan suara "+mmss(vdur(last)):(last.file_type||"").startsWith("image/")?"Foto":last.file_name||"File"):lbl(last);
+    const txt=last?.deleted_at?"Pesan ini telah dihapus":last?.kind==="sticker"?"Stiker":last?.kind==="location"?"Lokasi":last?.kind==="contact"?"Kontak: "+(last.meta?.name||""):last?.file_path?(isVoice(last)?"Pesan suara "+mmss(vdur(last)):(last.file_type||"").startsWith("image/")?"Foto":last.file_name||"File"):lbl(last);
     const sel=SEL.has(id),muted=MUTE.has(id);
     return `<div class="it ${peer===id?"on":""}${sel?" sel":""}" data-id="${esc(id)}" onclick="itTap('${esc(id)}')">${av(id)}<span class="ck">${ic("tick",14)}</span><div class="sp"><div class="row"><b class="sp ell" style="font-weight:500">${esc(nm(id))}</b><span class="tm ${un&&!muted?"un":""}">${last?lt(last.created_at):""}</span></div><div class="row"><span class="pv sp ${ty?"ty":""}">${ty?"":tk}${ty?"":kind}<span class="ell">${ty?"mengetik…":esc(txt)}</span></span>${muted?`<span class="pi">${ic("bellx",15)}</span>`:""}${FAV.has(id)?`<span class="pi">${ic("pin",16)}</span>`:""}${un?`<span class="bd" ${muted?'style="background:var(--mu);box-shadow:none"':""}>${un}</span>`:""}<button class="chv" onclick="event.stopPropagation();togFav('${esc(id)}')" title="${FAV.has(id)?"Hapus dari favorit":"Tambah ke favorit"}">${ic("chev",20)}</button></div></div></div>`;
   }).join("");
@@ -213,7 +215,7 @@ function csRun(keep){
   const q=$("#csi").value.trim().toLowerCase(),box=$("#msgs");
   box.querySelectorAll(".b.hit").forEach(b=>b.classList.remove("hit","cur"));
   if(!q){CSL=[];$("#csn").textContent="";return}
-  CSL=[...box.querySelectorAll(".b[data-i]")].filter(b=>[...b.childNodes].filter(n=>n.nodeName!=="SMALL").map(n=>n.textContent).join(" ").toLowerCase().includes(q));
+  CSL=[...box.querySelectorAll(".b[data-i]")].filter(b=>[...b.childNodes].filter(n=>n.nodeName!=="SMALL"&&!(n.classList&&n.classList.contains("rxs"))).map(n=>n.textContent).join(" ").toLowerCase().includes(q));
   CSL.forEach(b=>b.classList.add("hit"));
   if(!keep||csI>=CSL.length)csI=CSL.length-1;
   csShow(!keep);

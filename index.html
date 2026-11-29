@@ -29,6 +29,7 @@
 <div id="app" hidden>
   <nav id="tabs">
     <button data-v="chat" onclick="go('chat')" title="Obrolan"><i data-ic="chat"></i><span>Obrolan</span><b class="bd" id="ub" hidden></b></button>
+    <button data-v="status" onclick="go('status')" title="Status"><i data-ic="photo"></i><span>Status</span><b class="bd" id="stb" hidden></b></button>
     <button data-v="calls" onclick="go('calls')" title="Panggilan"><i data-ic="phone"></i><span>Panggilan</span><b class="bd rd" id="mb" hidden></b></button>
     <button data-v="kontak" onclick="go('kontak')" title="Kontak"><i data-ic="people"></i><span>Kontak</span></button>
     <button data-v="teman" onclick="go('teman')" title="Tambah teman"><i data-ic="padd"></i><span>Tambah</span><b class="bd" id="nb" hidden></b></button>
@@ -84,6 +85,7 @@
         <button class="i" onclick="csGo(-1)" aria-label="Sebelumnya" style="transform:rotate(180deg)"><i data-ic="chev"></i></button>
         <button class="i" onclick="csGo(1)" aria-label="Berikutnya"><i data-ic="chev"></i></button>
       </div>
+      <div id="pinb" class="pinb" hidden></div>
       <div id="msgs"></div>
       <div class="bar" id="bar">
         <div id="atm" class="am" hidden>
@@ -95,6 +97,7 @@
         <div class="nrm">
           <button class="i" onclick="$('#atm').hidden=!$('#atm').hidden" title="Lampirkan" aria-label="Lampirkan"><i data-ic="clip"></i></button>
           <input type="file" id="fi" hidden onchange="upl(this)">
+          <button class="i" onclick="stkOpen()" title="Stiker" aria-label="Stiker"><i data-ic="sticker"></i></button>
           <input id="mi" placeholder="Ketik pesan" maxlength="2000" autocomplete="off" oninput="barSync();typingPing()" onkeydown="if(event.key==='Enter')send()">
           <button class="rb" id="mic" onclick="recStart()" aria-label="Rekam pesan suara"><i data-ic="mic"></i></button>
           <button class="rb" id="snd" onclick="send()" aria-label="Kirim" hidden><i data-ic="send"></i></button>
@@ -177,5 +180,6 @@
 <script src="config.js"></script>
 <script src="calls.js"></script>
 <script src="ui.js"></script>
+<script src="ui2.js"></script>
 </body>
 </html>

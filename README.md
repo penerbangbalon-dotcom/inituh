@@ -89,3 +89,13 @@ Tampilan baru mengikuti logo Orbit (biru tua, cyan, ungu) dengan bubble neon unt
 - Tema baru: Biru & Pink, Biru Neon, Hijau Neon. Warna gelembung bisa dipilih terpisah dari tema (Biru neon, Pink neon, Hijau neon, Biru-Pink).
 - Animasi pesan baru (Pop / Meluncur) dan bingkai avatar (Cahaya / Cincin).
 - Privasi & keamanan: kunci aplikasi dengan PIN 4-6 angka (kunci otomatis Langsung / 1 / 5 menit) dan Chat Terkunci. PIN hanya tersimpan di perangkat; keluar dari akun mereset kunci.
+
+## Batch 2b (butuh perbaikan-batch2.sql + build APK ulang untuk unduh native)
+- SQL: jalankan `perbaikan-batch2.sql` sekali di Supabase (reaksi, ubah, sematkan, pesan sementara, sinkron pengaturan, Status, stiker).
+- Reaksi emoji, ubah pesan (15 menit), sematkan pesan, pesan sementara (24 jam / 7 hari / 90 hari).
+- Sinkron pengaturan antar perangkat: favorit, arsip, bisukan, nama kontak, bintang, tema.
+- Link undangan `https://orbit-obrolan.vercel.app/?add=KODE` (menu ⋮ > Undang teman, atau di tab Tambah).
+- Status 24 jam: foto/video (durasi putar maks. 30/60/90 detik), teks berlatar neon, daftar yang melihat. Media status di bucket `stories`, otomatis dihapus pemilik setelah kedaluwarsa.
+- Stiker bawaan Orbit dan stiker buatan sendiri dari foto.
+- Foto/video di chat tampil sebagai thumbnail; ketuk untuk membuka penampil dengan tombol Unduh. Unduh native (folder Download/Orbit) butuh APK baru; di browser memakai unduhan biasa.
+- Android: DownloadManager + berbagi + deep link undangan (folder android/ berubah, jadi APK dibangun otomatis oleh GitHub Actions).
