@@ -4,6 +4,9 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.RemoteInput;
+import android.graphics.drawable.Icon;
+import android.os.Build;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
@@ -73,14 +76,26 @@ final class Notifier {
     static void msg(Context c, Map<String, String> d) {
         NotificationManager m = nm(c);
         String tag = s(d, "tag", "msg");
-        Notification n = new Notification.Builder(c, CH_MSG)
+        Notification.Builder b = new Notification.Builder(c, CH_MSG)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(s(d, "title", "Orbit"))
                 .setContentText(s(d, "body", "Pesan baru"))
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setAutoCancel(true)
-                .setContentIntent(open(c, false, tag.hashCode()))
-                .build();
-        m.notify(tag.hashCode(), n);
+                .setContentIntent(open(c, false, tag.hashCode()));
+        /* Tombol "Balas" langsung dari notifikasi (hanya untuk pesan dari teman) */
+        if (tag.startsWith("msg-") && tag.length() > 4) {
+            Intent ri = new Intent(c, ReplyReceiver.class)
+                    .putExtra("peer", tag.substring(4))
+                    .putExtra("nid", tag.hashCode());
+            int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            PendingIntent rp = PendingIntent.getBroadcast(c, tag.hashCode(), ri, fl);
+            RemoteInput in = new RemoteInput.Builder(ReplyReceiver.KEY).setLabel("Balas").build();
+            Notification.Action act = new Notification.Action.Builder(
+                    Icon.createWithResource(c, R.drawable.ic_stat), "Balas", rp)
+                    .addRemoteInput(in).build();
+            b.addAction(act);
+        }
+        m.notify(tag.hashCode(), b.build());
     }
 }

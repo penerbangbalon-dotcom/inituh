@@ -255,7 +255,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String version() { return "3"; }
+        public String version() { return "4"; }
 
         /** Unduh file (foto/video/dokumen) ke folder Download lewat DownloadManager. */
         @JavascriptInterface

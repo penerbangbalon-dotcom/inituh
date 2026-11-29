@@ -129,7 +129,7 @@ async function setTtl(k,v){
 setInterval(()=>{if(!me)return;const n=M.length;M=M.filter(x=>!clrHid(x));if(M.length!==n)draw(true)},30000);
 
 /* =====================  SINKRON PENGATURAN  ===================== */
-const PK=["orbit-fav","orbit-arc","orbit-mute","orbit-nick","orbit-star","orbit-clr"];
+const PK=["orbit-fav","orbit-arc","orbit-mute","orbit-muteu","orbit-nick","orbit-star","orbit-clr"];
 const LOOKK=["theme","pal","wall","fs","bub","bc","av","anim"];
 const lookObj=()=>{const o={};LOOKK.forEach(k=>{o[k]=S[k]});return o};
 const snap=()=>JSON.stringify([...PK.map(k=>localStorage.getItem(k)),JSON.stringify(lookObj())]);
@@ -137,7 +137,7 @@ let prefsReady=false,lastSnap="",prefsBusy=false;
 function applyPrefs(d){
   PK.forEach(k=>{if(d[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,d[k])});
   FAV.clear();ld("orbit-fav",[]).forEach(i=>FAV.add(i));
-  ARC=new Set(ld("orbit-arc",[]));MUTE=new Set(ld("orbit-mute",[]));STAR=ld("orbit-star",{});
+  ARC=new Set(ld("orbit-arc",[]));MUTE=new Set(ld("orbit-mute",[]));MUTEU=ld("orbit-muteu",{});STAR=ld("orbit-star",{});
   Object.keys(NICK).forEach(k=>delete NICK[k]);Object.assign(NICK,ld("orbit-nick",{}));
   Object.keys(CLR).forEach(k=>delete CLR[k]);Object.assign(CLR,ld("orbit-clr",{}));
   if(d.look){Object.assign(S,d.look);saveS();applyTheme()}
@@ -155,7 +155,7 @@ async function prefsPull(){
     if(first&&!data&&snap()!==emptySnap)prefsPush();
   }finally{prefsBusy=false}
 }
-const emptySnap=JSON.stringify([null,null,null,null,null,null,JSON.stringify({theme:"dark",pal:"orbit",wall:"gradien",fs:"sedang",bub:"neon",bc:"auto",av:"polos",anim:"pop"})]);
+const emptySnap=JSON.stringify([...PK.map(()=>null),JSON.stringify({theme:"dark",pal:"orbit",wall:"gradien",fs:"sedang",bub:"neon",bc:"auto",av:"polos",anim:"pop"})]);
 async function prefsPush(){
   const d={};PK.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d[k]=v});d.look=lookObj();
   const {data,error}=await sb.from("user_prefs").upsert({user_id:me.id,data:d,updated_at:new Date().toISOString()}).select("updated_at").single();
@@ -502,4 +502,200 @@ addEventListener("keydown",e=>{if(e.key==="Escape")orbitBack()});
     sb.channel("rx2").on("postgres_changes",{event:"*",schema:"public",table:"message_reactions"},()=>loadRx()).on("postgres_changes",{event:"*",schema:"public",table:"stories"},()=>loadStories()).subscribe();
     setInterval(loadStories,90000);
   },1500);
+})();
+
+/* =====================  BATCH 3: balas dari notifikasi, hub Pengaturan ala WhatsApp  ===================== */
+Object.assign(IC,{
+  info:"M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",
+  palette:"M12 3a9 9 0 000 18 1.5 1.5 0 001.1-2.5 1.5 1.5 0 011.1-2.5H16a5 5 0 005-5c0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z",
+  logout:"M10 17l5-5-5-5v3H3v4h7v3zm9-14H12v2h7v14h-7v2h7a2 2 0 002-2V5a2 2 0 00-2-2z"
+});
+icons();
+
+/* ----- mode latar (dipakai saat membalas dari notifikasi Android) ----- */
+async function quickReply(p,t){
+  if(!me||!p||!t)return false;
+  const {error}=await sb.from("messages").insert({sender:me.id,recipient:p,body:String(t).slice(0,2000)});
+  return !error;
+}
+
+/* ----- getar mengikuti pengaturan ----- */
+(function(){
+  try{
+    const vb=navigator.vibrate&&navigator.vibrate.bind(navigator);
+    if(vb)navigator.vibrate=function(p){return S.vib===false?false:vb(p)};
+  }catch{}
+})();
+
+/* ----- Jangan ganggu ----- */
+function dndNow(){
+  if(!S.dnd)return false;
+  const t=new Date(),n=t.getHours()*60+t.getMinutes();
+  const p=s=>{const a=String(s||"").split(":").map(Number);return (a[0]||0)*60+(a[1]||0)};
+  const a=p(S.dndf||"22:00"),b=p(S.dndt||"06:00");
+  return a<=b?(n>=a&&n<b):(n>=a||n<b);
+}
+
+/* ----- Bisukan dengan durasi ----- */
+let MUTEU=ld("orbit-muteu",{});
+function pruneMute(){
+  let ch=false;
+  Object.keys(MUTEU).forEach(id=>{
+    if(!MUTE.has(id)){delete MUTEU[id];ch=true}
+    else if(MUTEU[id]&&MUTEU[id]<Date.now()){MUTE.delete(id);delete MUTEU[id];ch=true}
+  });
+  if(ch){sv("orbit-mute",[...MUTE]);sv("orbit-muteu",MUTEU);if(me)draw(true)}
+}
+setInterval(pruneMute,60000);pruneMute();
+togMute=function(id){
+  if(MUTE.has(id)){
+    MUTE.delete(id);delete MUTEU[id];sv("orbit-mute",[...MUTE]);sv("orbit-muteu",MUTEU);
+    toast("Notifikasi diaktifkan.");draw(true);return;
+  }
+  window.__muteId=id;
+  uxOpen(uxHead("Bisukan notifikasi")+`<div class="lk"><div class="mu">Notifikasi dari ${esc(nm(id))} dibisukan di perangkat ini.</div>${seg("mu",[["8","8 jam"],["168","1 minggu"],["0","Selalu"]],"","muteSet")}</div>`);
+};
+function muteSet(k,v){
+  const id=window.__muteId;if(!id)return;
+  MUTE.add(id);if(+v)MUTEU[id]=Date.now()+(+v)*3600000;else delete MUTEU[id];
+  sv("orbit-mute",[...MUTE]);sv("orbit-muteu",MUTEU);uxClose();
+  toast(+v?"Dibisukan "+(+v>=168?"1 minggu":"8 jam")+".":"Dibisukan.");draw(true);
+}
+
+/* ----- Unduh otomatis media & kualitas foto ----- */
+const ALLOWMEDIA=new Set();
+const isWifi=()=>{const c=navigator.connection;return !c||!c.type||c.type==="wifi"||c.type==="ethernet"};
+const mediaBlocked=(p,t)=>{
+  if(ALLOWMEDIA.has(p)||t.startsWith("audio/"))return false;
+  const m=S.autodl||"all";
+  return m==="off"||(m==="wifi"&&!isWifi());
+};
+hyd=function(){
+  document.querySelectorAll("[data-p]").forEach(async el=>{
+    const p=el.dataset.p,t=el.dataset.t||"";
+    if(!U[p]&&mediaBlocked(p,t)){
+      if(!el.querySelector(".dlph"))el.innerHTML=`<button class="dlph" onclick="loadMedia(event,'${esc(p)}')">${ic("download",18)}<span>${t.startsWith("image/")?"Foto":t.startsWith("video/")?"Video":"File"}<small>ketuk untuk memuat</small></span></button>`;
+      return;
+    }
+    if(!U[p]){const {data}=await sb.storage.from("files").createSignedUrl(p,3600);if(!data)return;U[p]=data.signedUrl}
+    media(el,U[p]);
+  });
+};
+function loadMedia(e,p){if(e)e.stopPropagation();ALLOWMEDIA.add(p);hyd()}
+const _shrink=shrink;
+shrink=function(f,max,q){
+  const m=({hemat:[960,.6],hd:[1920,.85]})[S.imgq];
+  return _shrink(f,m?m[0]:max,m?m[1]:q);
+};
+
+/* ----- Ekspor obrolan ----- */
+function exportPick(){
+  const l=friends().sort((a,b)=>nm(a).localeCompare(nm(b),"id"));
+  uxOpen(subHead("Ekspor obrolan","chatHub()")+`<div class="mu" style="margin-bottom:6px">Pilih obrolan (hingga 500 pesan terakhir).</div>`+(l.length?l.map(f=>`<div class="srow" onclick="exportChat('${esc(f)}')">${avx(f,"sm")}<div class="tx"><b>${esc(nm(f))}</b></div></div>`).join(""):`<div class="mu" style="padding:16px;text-align:center">Belum ada teman.</div>`));
+}
+function exportChat(id){
+  if(!id)return;uxClose();closePops();
+  const l=M.filter(x=>(x.sender===id||x.recipient===id)&&!x.deleted_at).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+  if(!l.length)return toast("Belum ada pesan untuk diekspor.");
+  const txt=`Obrolan Orbit dengan ${nm(id)}\n\n`+l.map(x=>`[${new Date(x.created_at).toLocaleString("id-ID")}] ${x.sender===me.id?"Saya":nm(id)}: ${x.kind==="sticker"?"<Stiker>":x.file_path?"<Media: "+(x.file_name||"file")+">":lbl(x)}`).join("\n");
+  try{if(window.OrbitNative&&typeof OrbitNative.share==="function"){OrbitNative.share(txt);return}}catch{}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
+  a.download="Obrolan Orbit - "+nm(id).replace(/[^\w\- ]+/g,"")+".txt";document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Obrolan diekspor.");
+}
+
+/* ----- Daftar kontak diblokir ----- */
+async function blockedOpen(){
+  uxOpen(subHead("Kontak diblokir","privHub()")+`<div class="mu" style="padding:12px 4px">Memuat…</div>`);
+  const {data,error}=await sb.from("blocks").select("blocked").eq("blocker",me.id);
+  if(error)return uxOpen(subHead("Kontak diblokir","privHub()")+`<div class="mu" style="padding:12px 4px">${esc(error.message)}</div>`);
+  const ids=(data||[]).map(r=>r.blocked);
+  if(ids.length&&typeof loadProfs==="function")await loadProfs(ids.filter(i=>!P[i]));
+  uxOpen(subHead("Kontak diblokir","privHub()")+(ids.length?ids.map(i=>`<div class="srow">${avx(i,"sm")}<div class="tx"><b>${esc(P[i]?.display_name||"Pengguna")}</b></div><button class="g s" onclick="unblock('${esc(i)}')">Buka blokir</button></div>`).join(""):`<div class="mu" style="padding:16px;text-align:center">Tidak ada kontak yang diblokir.</div>`));
+}
+async function unblock(id){
+  const {error}=await sb.from("blocks").delete().eq("blocker",me.id).eq("blocked",id);
+  if(error)return toast(error.message);
+  toast("Blokir dibuka.");blockedOpen();refresh();
+}
+
+/* ----- Hub Pengaturan ----- */
+let HUBCUR="hubOpen";
+const hrow=(i,t,s,fn,cls="")=>`<div class="hrow ${cls}" onclick="${fn}"><span class="hi">${ic(i,22)}</span><div class="tx"><b>${t}</b>${s?`<span>${s}</span>`:""}</div></div>`;
+const trow=(t,s,on,fn)=>`<label class="trow"><div class="tx"><b>${t}</b>${s?`<span>${s}</span>`:""}</div><input type="checkbox" ${on?"checked":""} onchange="${fn}"></label>`;
+const subHead=(t,back)=>`<div class="row" style="margin-bottom:8px"><button class="i" onclick="${back}" aria-label="Kembali">${ic("back")}</button><b class="sp" style="font-size:18px">${t}</b><button class="i" onclick="uxClose()" aria-label="Tutup">${ic("close")}</button></div>`;
+function setTg(k,v){S[k]=v;saveS();window[HUBCUR]&&window[HUBCUR]()}
+function setTgS(k,v){S[k]=v;saveS();window[HUBCUR]&&window[HUBCUR]()}
+function setTime(k,v){S[k]=v;saveS()}
+function chgField(sel,v){setOpen(true);setOpen(false);document.querySelector(sel).checked=v;chg();window[HUBCUR]&&window[HUBCUR]()}
+function hubOpen(){
+  HUBCUR="hubOpen";closePops();
+  uxOpen(uxHead("Pengaturan")+`<div class="hrow hprof" onclick="uxClose();go('prof')">${avx(me.id,"sm")}<div class="tx"><b>${esc(prof?.display_name||"Saya")}</b><span>${esc(prof?.status_text||"Ketuk untuk mengubah profil")}</span></div></div>`
+   +hrow("lock","Akun &amp; privasi","Terakhir dilihat, tanda dibaca, kunci, kontak diblokir","privHub()")
+   +hrow("chat","Obrolan","Tema, latar, ukuran teks, arsip, ekspor","chatHub()")
+   +hrow("bell","Notifikasi","Pesan, suara, getar, jangan ganggu","notifHub()")
+   +hrow("download","Penyimpanan &amp; data","Unduh otomatis media, kualitas foto, cache","dataHub()")
+   +hrow("padd","Undang teman","Bagikan link Orbit","uxClose();shareInvite()")
+   +hrow("info","Bantuan","Tentang Orbit, muat ulang","aboutHub()")
+   +`<hr class="hr">`+hrow("logout","Keluar","","uxClose();logoutAsk()","rdr"));
+}
+function privHub(){
+  HUBCUR="privHub";
+  uxOpen(subHead("Akun &amp; privasi","hubOpen()")
+   +trow("Sembunyikan terakhir dilihat &amp; online","Jika diaktifkan, kamu juga tidak bisa melihat milik teman",!!S.hide,"chgField('#s-hide',this.checked)")
+   +trow("Tanda sudah dibaca","Jika dimatikan, temanmu tidak melihat centang biru dari kamu",S.rcpt!==false,"setTg('rcpt',this.checked)")
+   +hrow("lock","Kunci aplikasi &amp; Chat terkunci",PINH?"Aktif":"Belum aktif","privOpen()")
+   +hrow("user","Kontak diblokir","","blockedOpen()")
+   +hrow("star","Pesan berbintang","","starOpen()"));
+}
+function chatHub(){
+  HUBCUR="chatHub";
+  uxOpen(subHead("Obrolan","hubOpen()")
+   +hrow("palette","Tema &amp; tampilan","Warna, latar, ukuran teks, gelembung, bingkai avatar","openLook()")
+   +hrow("archive","Obrolan diarsipkan",ARC.size?ARC.size+" obrolan":"","uxClose();go('chat');setChip('arc')")
+   +hrow("star","Pesan berbintang","","starOpen()")
+   +hrow("forward","Ekspor obrolan","Simpan atau kirim riwayat obrolan sebagai teks","exportPick()")
+   +`<div class="mu" style="font-size:12px;margin:10px 6px">Tip: geser pesan ke kanan untuk membalas. Tekan lama pesan untuk reaksi, sematkan, atau ubah.</div>`);
+}
+function notifHub(){
+  HUBCUR="notifHub";
+  uxOpen(subHead("Notifikasi","hubOpen()")
+   +trow("Notifikasi pesan &amp; undangan","",S.notif,"chgField('#s-notif',this.checked)")
+   +trow("Suara pesan","",S.snd,"chgField('#s-snd',this.checked)")
+   +trow("Getar","",S.vib!==false,"setTg('vib',this.checked)")
+   +trow("Pratinjau pesan","Tampilkan isi pesan di notifikasi dalam aplikasi",S.prev!==false,"setTg('prev',this.checked)")
+   +trow("Jangan ganggu","Tanpa notifikasi dan suara pesan pada jam tertentu",!!S.dnd,"setTg('dnd',this.checked)")
+   +(S.dnd?`<div class="row" style="margin:0 6px 8px;gap:8px"><input type="time" value="${esc(S.dndf||"22:00")}" onchange="setTime('dndf',this.value)"><span>sampai</span><input type="time" value="${esc(S.dndt||"06:00")}" onchange="setTime('dndt',this.value)"></div>`:"")
+   +hrow("gear","Nada dering, volume &amp; perangkat audio","Pengaturan suara lanjutan","uxClose();setOpen(true)")
+   +`<div class="mu" style="font-size:12px;margin:10px 6px">Saat Orbit tertutup, notifikasi dari server mengikuti pengaturan notifikasi Android. Balas langsung dari notifikasi tersedia di aplikasi Orbit (APK).</div>`);
+}
+const storKB=()=>{try{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||"").length)*2}return Math.round(n/1024)}catch{return 0}};
+function dataHub(){
+  HUBCUR="dataHub";
+  uxOpen(subHead("Penyimpanan &amp; data","hubOpen()")
+   +`<div class="lk"><h4>Unduh otomatis foto &amp; video</h4>${seg("autodl",[["all","Selalu"],["wifi","Hanya Wi‑Fi"],["off","Jangan"]],S.autodl||"all","setTgS")}
+   <h4>Kualitas foto yang dikirim</h4>${seg("imgq",[["hemat","Hemat data"],["std","Standar"],["hd","HD"]],S.imgq||"std","setTgS")}</div>
+   <div class="mu" style="margin:12px 6px 6px">Data aplikasi di perangkat: ${storKB()} KB</div>
+   <div class="row" style="margin:6px"><button class="g" onclick="clearMediaCache()">Bersihkan cache media</button></div>
+   <div class="mu" style="font-size:12px;margin:10px 6px">Media yang belum dimuat tampil sebagai tombol; ketuk untuk memuatnya. Mode "Hanya Wi‑Fi" bergantung pada dukungan perangkat.</div>`);
+}
+function clearMediaCache(){U={};STU={};ALLOWMEDIA.clear();toast("Cache media dibersihkan.");if(peer)fillMsgs();dataHub()}
+function aboutHub(){
+  HUBCUR="aboutHub";let nv="";try{nv=window.OrbitNative&&OrbitNative.version?" · aplikasi Android v"+OrbitNative.version():" · versi web"}catch{}
+  uxOpen(subHead("Bantuan","hubOpen()")
+   +`<div class="hrow"><span class="hi">${ic("info",22)}</span><div class="tx"><b>Orbit</b><span>Chat, panggilan, dan status${esc(nv)}</span></div></div>`
+   +hrow("chev","Muat ulang aplikasi","Ambil tampilan terbaru","location.reload()")
+   +hrow("trash","Hapus cache aplikasi &amp; muat ulang","Tidak menghapus akun atau pesan","reloadClean()")
+   +`<div class="mu" style="font-size:12px;margin:10px 6px">Tips: geser pesan ke kanan untuk membalas, tekan lama obrolan untuk memilih, tekan lama pesan untuk reaksi.</div>`);
+}
+async function reloadClean(){
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch{}
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch{}
+  location.reload();
+}
+
+/* judul "Orbit" bergaya merek di layar utama */
+(function(){
+  const _d=draw;
+  draw=function(s){_d(s);const t=document.getElementById("ttl");if(t)t.classList.toggle("brand",view==="chat")};
 })();

@@ -75,7 +75,7 @@ function tone(f,at,d,type="sine",v=1){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(m,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05);
 }
-const ding=()=>{tone(880,0,.2,"sine");tone(1318,.13,.35,"sine")};
+const ding=()=>{if(window.ORBIT_BG)return;tone(880,0,.2,"sine");tone(1318,.13,.35,"sine")};
 const TONES={
   klasik:{n:"Klasik",len:3,play:()=>[0,.55].forEach(t=>{tone(440,t,.42,"sine");tone(480,t,.42,"sine")})},
   ceria:{n:"Ceria",len:2,play:()=>[523,659,784,1047,784,659].forEach((f,i)=>tone(f,i*.16,.2,"triangle"))},
@@ -178,12 +178,13 @@ function badge(){
 const NM=new Set(),NF=new Set();let seeded=false,lastSig="",pollM=null;
 async function notifyMsg(m){
   if(!me||m.recipient!==me.id||NM.has(m.id))return;NM.add(m.id);
-  if(!seeded)return;
+  if(!seeded||window.ORBIT_BG)return;
+  if(typeof dndNow==="function"&&dndNow())return;
   if(typeof MUTE!=="undefined"&&MUTE.has(m.sender))return;
   const name=await who(m.sender);
   if(/^📞 Panggilan (suara|video) ·/.test(m.body||""))return;
   if(peer===m.sender&&!away())return;
-  const txt=(typeof LOCKED!=="undefined"&&LOCKED.has(m.sender))?"Pesan baru":lbl(m);
+  const txt=((typeof LOCKED!=="undefined"&&LOCKED.has(m.sender))||S.prev===false)?"Pesan baru":lbl(m);
   if(S.snd)ding();
   if(away())sysNotify(name,txt,"msg-"+m.sender);else toast("💬 "+name+": "+txt);
 }

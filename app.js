@@ -62,8 +62,8 @@ async function boot(){
   if(!data)toast("Profil belum lengkap. Jalankan perbaikan-profil.sql di Supabase.");
   P[me.id]=prof;show(false);
   ch=sb.channel("rt").on("postgres_changes",{event:"*",schema:"public",table:"messages"},p=>{if(p.eventType==="INSERT"&&p.new?.sender)TY[p.new.sender]=0;onMsg(p);refresh()}).on("postgres_changes",{event:"*",schema:"public",table:"friendships"},p=>{onFriend(p);refresh()}).subscribe();
-  if(typeof initCalls==="function")initCalls();
-  if(typeof startPolling==="function")startPolling();
+  if(typeof initCalls==="function"&&!window.ORBIT_BG)initCalls();
+  if(typeof startPolling==="function"&&!window.ORBIT_BG)startPolling();
   startLive();loadCalls();
   refresh();
 }
@@ -76,7 +76,7 @@ async function refresh(){
   const ids=[...new Set(F.flatMap(x=>[x.requester,x.addressee]))].filter(i=>i!==me.id);
   await loadProfs(ids);
   P[me.id]=prof;
-  if(peer&&M.some(x=>x.sender===peer&&x.recipient===me.id&&!x.read_at))sb.from("messages").update({read_at:new Date().toISOString()}).eq("sender",peer).eq("recipient",me.id).is("read_at",null).then(()=>{});
+  if(peer&&S.rcpt!==false&&M.some(x=>x.sender===peer&&x.recipient===me.id&&!x.read_at))sb.from("messages").update({read_at:new Date().toISOString()}).eq("sender",peer).eq("recipient",me.id).is("read_at",null).then(()=>{});
   draw(view!=="prof");
 }
 async function loadProfs(ids){
@@ -98,7 +98,7 @@ async function logout(){
   try{if(window.OrbitNative){const t=OrbitNative.getToken();if(t)await sb.rpc("drop_fcm_token",{p_token:t})}}catch{}
   sb.auth.signOut();
 }
-const TT={chat:"Obrolan",status:"Status",calls:"Panggilan",kontak:"Kontak",teman:"Tambah teman",prof:"Profil"};
+const TT={chat:"Orbit",status:"Status",calls:"Panggilan",kontak:"Kontak",teman:"Tambah teman",prof:"Profil"};
 function draw(side=true){
   $("#me").innerHTML=av(me.id,"sm");document.querySelectorAll("#tabs button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
   const n=inc().length;$("#nb").hidden=!n;$("#nb").textContent=n;

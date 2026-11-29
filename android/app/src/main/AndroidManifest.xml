@@ -41,6 +41,8 @@
             </intent-filter>
         </activity>
 
+        <receiver android:name=".ReplyReceiver" android:exported="false"/>
+
         <service android:name=".OrbitMessagingService" android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT"/>

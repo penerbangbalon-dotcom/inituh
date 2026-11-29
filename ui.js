@@ -46,7 +46,7 @@ function lmBuild(){
    +"<hr>"
    +mi("openLook()","Tema &amp; tampilan")
    +mi("privOpen()","Privasi &amp; keamanan")
-   +mi("setOpen(true)","Pengaturan")
+   +mi("hubOpen()","Pengaturan")
    +"<hr>"
    +mi("logoutAsk()","Keluar","rd");
 }
@@ -62,6 +62,7 @@ function cmBuild(){
    +mi("openLook()","Tema obrolan")
    +mi("ttlOpen()","Pesan sementara"+(typeof TTL!=="undefined"&&TTL[peer]?" ("+ttlLabel(TTL[peer])+")":""))
    +mi("lockToggle([peer])",LOCKED.has(peer)?"Buka kunci obrolan":"Kunci obrolan")
+   +mi("exportChat(peer)","Ekspor obrolan")
    +mi("clearChat(peer)","Bersihkan obrolan")
    +"<hr>"
    +mi("report()","Laporkan")
@@ -106,7 +107,7 @@ function selFav(){
 }
 function selMute(){
   const ids=[...SEL],all=ids.every(i=>MUTE.has(i));
-  ids.forEach(i=>all?MUTE.delete(i):MUTE.add(i));sv("orbit-mute",[...MUTE]);SEL.clear();draw(true);
+  ids.forEach(i=>{all?MUTE.delete(i):MUTE.add(i);if(typeof MUTEU!=="undefined")delete MUTEU[i]});if(typeof MUTEU!=="undefined")sv("orbit-muteu",MUTEU);sv("orbit-mute",[...MUTE]);SEL.clear();draw(true);
   toast(all?"Notifikasi diaktifkan.":"Notifikasi dibisukan di perangkat ini.");
 }
 function selArc(){

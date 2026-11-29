@@ -99,3 +99,9 @@ Tampilan baru mengikuti logo Orbit (biru tua, cyan, ungu) dengan bubble neon unt
 - Stiker bawaan Orbit dan stiker buatan sendiri dari foto.
 - Foto/video di chat tampil sebagai thumbnail; ketuk untuk membuka penampil dengan tombol Unduh. Unduh native (folder Download/Orbit) butuh APK baru; di browser memakai unduhan biasa.
 - Android: DownloadManager + berbagi + deep link undangan (folder android/ berubah, jadi APK dibangun otomatis oleh GitHub Actions).
+
+## Batch 3 (balas dari notifikasi, hub Pengaturan)
+- Balas dari notifikasi (APK): notifikasi pesan punya tombol "Balas". Balasan dikirim lewat WebView tak terlihat yang memuat Orbit dengan sesi login yang sama (`ReplyReceiver`, `HeadlessSend`, `quickReply()` di ui2.js). Butuh APK baru.
+- Pengaturan ala WhatsApp (`hubOpen()`): Akun & privasi, Obrolan, Notifikasi, Penyimpanan & data, Undang teman, Bantuan, Keluar.
+- Baru: tanda sudah dibaca (on/off), kontak diblokir + buka blokir, jangan ganggu (jam), getar, pratinjau pesan, bisukan 8 jam / 1 minggu / selalu, unduh otomatis media (Selalu / Wi-Fi / Jangan), kualitas foto kirim, ekspor obrolan, bersihkan cache.
+- Judul layar utama sekarang "Orbit".
