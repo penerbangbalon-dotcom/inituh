@@ -1,0 +1,78 @@
+/* ===== Orbit batch 7: ikon garis, menu pengaturan rapi, toast ===== */
+
+/* ---------- ikon garis ---------- */
+.ic.ln{fill:none!important;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ic.ln .dt{stroke-width:2.5}
+.ic.ln .fl{fill:currentColor;fill-opacity:0;transition:fill-opacity .2s}
+#tabs button .ic.ln{width:25px;height:25px}
+#tabs button.on .ic.ln{stroke:url(#orbln)}
+#tabs button.on .ic.ln .fl{fill:url(#orbln);fill-opacity:.22}
+:root[data-eff=light] #tabs button.on .ic.ln{stroke:#2f4fe0}
+:root[data-eff=light] #tabs button.on .ic.ln .fl{fill:#2f4fe0}
+.fab .ic.ln,.fab2 .ic.ln{stroke:#fff}
+
+/* ---------- toast: tetap kotak membulat walau teksnya panjang ---------- */
+#toast{border-radius:18px;width:max-content;max-width:min(420px,calc(100vw - 32px));text-align:center;line-height:1.4;overflow-wrap:anywhere}
+
+/* ---------- lembar pengaturan ---------- */
+/* di atas bilah judul (z 40), layar panggilan tetap paling atas */
+#set,#cp,#gp,#ma,#lc{z-index:45}
+.ov.cl{z-index:50}
+.ov .sheet{overflow-x:hidden;overflow-wrap:break-word;max-height:calc(100dvh - 32px)}
+.sheet input,.sheet select{min-width:0;max-width:100%}
+.shd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.shd b{flex:1;min-width:0;font-size:18px}
+
+/* baris menu */
+#uxb .hrow{border:1px solid transparent;gap:12px;padding:10px 8px}
+#uxb .hrow:hover{border-color:rgba(var(--g1),.25)}
+#uxb .hrow[onclick]:not(.hprof):not(.rdr)::after{content:"";flex:none;width:7px;height:7px;margin-right:4px;border:solid var(--mu);border-width:1.6px 1.6px 0 0;transform:rotate(45deg);opacity:.7}
+.hrow .hi{
+  width:42px;height:42px;border-radius:15px;color:var(--n1);
+  background:linear-gradient(140deg,rgba(var(--g1),.16),rgba(var(--g2),.16));
+  box-shadow:inset 0 0 0 1px rgba(var(--g1),.3),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.hrow .ic.ln .fl{fill-opacity:.14}
+.hrow.rdr .hi{background:rgba(255,92,122,.12);box-shadow:inset 0 0 0 1px rgba(255,92,122,.35)}
+.hrow .tx b,.trow .tx b{line-height:1.3}
+.hrow .tx span,.trow .tx span{margin-top:2px;line-height:1.35}
+.sheet .srow .tx span{white-space:normal}
+
+/* sakelar */
+.trow input[type=checkbox],#set input[type=checkbox]{
+  -webkit-appearance:none;appearance:none;flex:none;position:relative;width:44px;height:26px;margin:0;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid var(--bd);box-shadow:none;transition:background .2s,box-shadow .2s;
+}
+:root[data-eff=light] .trow input[type=checkbox],:root[data-eff=light] #set input[type=checkbox]{background:rgba(20,30,90,.14)}
+.trow input[type=checkbox]::after,#set input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s}
+.trow input[type=checkbox]:checked,#set input[type=checkbox]:checked,
+:root[data-eff=light] .trow input[type=checkbox]:checked,:root[data-eff=light] #set input[type=checkbox]:checked{background:linear-gradient(135deg,rgb(var(--g1)),rgb(var(--g2)));border-color:transparent;box-shadow:0 0 12px rgba(var(--g1),.4)}
+.trow input[type=checkbox]:checked::after,#set input[type=checkbox]:checked::after{transform:translateX(18px)}
+
+/* jam "jangan ganggu" */
+.dndr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:0 6px 10px;font-size:14px}
+.dndr input[type=time]{width:100%;min-width:0;padding:9px 8px}
+
+/* layar "Notifikasi & suara" */
+#set .card{padding:4px 14px 6px;margin:0 0 10px}
+#set h4{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--n1)}
+#set h4 .ic{width:18px;height:18px}
+#set .opt{gap:10px;padding:10px 0;min-width:0}
+#set h4+.opt{border-top:0}
+#set .opt .tx{flex:1;min-width:0}
+#set .opt .tx b{display:block;font-weight:500;line-height:1.3}
+#set .opt .tx span{display:block;color:var(--mu);font-size:13px;line-height:1.35}
+#set .opt .tx span:empty{display:none}
+#set .opt>button{flex:none;white-space:nowrap}
+#set .opt.col{flex-direction:column;align-items:stretch;gap:8px}
+#set .opt.col .tx{flex:none}
+#set .opt.col>button{align-self:flex-start}
+#set select,#set input[type=range]{width:100%;margin:0;text-overflow:ellipsis}
+#set .note{font-size:12px;margin:4px 2px}
+
+/* mode terang */
+:root[data-eff=light] #set h4{color:var(--chipt)}
+@media(max-width:760px){:root[data-theme=light] #tabs button.on{box-shadow:none}}
+
+/* tombol berisi ikon + teks tetap satu baris rapi */
+#main .row>button:has(>svg),.sheet .row>button:has(>svg){display:inline-flex;align-items:center;justify-content:center;gap:8px}

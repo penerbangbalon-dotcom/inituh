@@ -665,7 +665,7 @@ function notifHub(){
    +trow("Getar","",S.vib!==false,"setTg('vib',this.checked)")
    +trow("Pratinjau pesan","Tampilkan isi pesan di notifikasi dalam aplikasi",S.prev!==false,"setTg('prev',this.checked)")
    +trow("Jangan ganggu","Tanpa notifikasi dan suara pesan pada jam tertentu",!!S.dnd,"setTg('dnd',this.checked)")
-   +(S.dnd?`<div class="row" style="margin:0 6px 8px;gap:8px"><input type="time" value="${esc(S.dndf||"22:00")}" onchange="setTime('dndf',this.value)"><span>sampai</span><input type="time" value="${esc(S.dndt||"06:00")}" onchange="setTime('dndt',this.value)"></div>`:"")
+   +(S.dnd?`<div class="dndr"><input type="time" aria-label="Mulai" value="${esc(S.dndf||"22:00")}" onchange="setTime('dndf',this.value)"><span>sampai</span><input type="time" aria-label="Selesai" value="${esc(S.dndt||"06:00")}" onchange="setTime('dndt',this.value)"></div>`:"")
    +hrow("gear","Nada dering, volume &amp; perangkat audio","Pengaturan suara lanjutan","uxClose();setOpen(true)")
    +`<div class="mu" style="font-size:12px;margin:10px 6px">Saat Orbit tertutup, notifikasi dari server mengikuti pengaturan notifikasi Android. Balas langsung dari notifikasi tersedia di aplikasi Orbit (APK).</div>`);
 }
