@@ -55,6 +55,8 @@ sb.auth.onAuthStateChange((_e,s)=>{
   else{me=prof=peer=null;if(ch)sb.removeChannel(ch);stopLive();if(typeof resetCall==="function")resetCall();show(true)}
 });
 async function boot(){
+  /* Mode latar (balas/tandai dari notifikasi Android): cukup sesi login (me), tanpa memuat seluruh aplikasi */
+  if(window.ORBIT_BG)return;
   let {data,error:e0}=await sb.from("profiles").select("*").eq("id",me.id).maybeSingle();
   if(e0)toast("Gagal baca profil: "+e0.message);
   if(!data){const r=await sb.rpc("ensure_profile");if(r.error)toast("ensure_profile gagal: "+r.error.message);({data}=await sb.from("profiles").select("*").eq("id",me.id).maybeSingle())}

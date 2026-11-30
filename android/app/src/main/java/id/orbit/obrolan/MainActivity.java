@@ -242,6 +242,32 @@ public class MainActivity extends Activity {
                 v -> { if (v != null && v.contains("exit")) moveTaskToBack(true); });
     }
 
+    /** Speaker: mode komunikasi harus aktif agar speakerphone berfungsi; Android 12+ memakai setCommunicationDevice. */
+    private void applySpeaker(boolean on) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            am.setMode(android.media.AudioManager.MODE_IN_COMMUNICATION);
+            if (Build.VERSION.SDK_INT >= 31) {
+                if (on) {
+                    boolean set = false;
+                    for (android.media.AudioDeviceInfo d : am.getAvailableCommunicationDevices()) {
+                        if (d.getType() == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) {
+                            set = am.setCommunicationDevice(d);
+                            break;
+                        }
+                    }
+                    if (!set) am.setSpeakerphoneOn(true);
+                } else {
+                    am.clearCommunicationDevice();
+                    am.setSpeakerphoneOn(false);
+                }
+            } else {
+                am.setSpeakerphoneOn(on);
+            }
+        } catch (Exception ignored) { }
+    }
+
     /** Jembatan JavaScript: window.OrbitNative */
     private class Bridge {
         @JavascriptInterface
@@ -255,14 +281,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String version() { return "5"; }
+        public String version() { return "6"; }
 
         /** Nyalakan/matikan pengeras suara (speakerphone) saat panggilan. */
         @JavascriptInterface
-        public void setSpeaker(boolean on) {
+        public void setSpeaker(boolean on) { applySpeaker(on); }
+
+        /** Panggilan selesai: kembalikan mode audio Android ke normal. */
+        @JavascriptInterface
+        public void callEnded() {
             try {
                 android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                if (am != null) am.setSpeakerphoneOn(on);
+                if (am == null) return;
+                if (Build.VERSION.SDK_INT >= 31) am.clearCommunicationDevice();
+                else am.setSpeakerphoneOn(false);
+                am.setMode(android.media.AudioManager.MODE_NORMAL);
             } catch (Exception ignored) { }
         }
 

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="tema5.css">
 <script>window.ORBIT_BG=/[?&]orbitbg=1/.test(location.search);try{var s=JSON.parse(localStorage.getItem("orbit-set")||"{}"),d=document.documentElement.dataset,t=s.theme||"dark";d.theme=t;d.eff=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;d.pal=s.pal||"orbit";d.wall=s.wall||"gradien";d.fs=s.fs||"sedang";d.bub=s.bub||"neon";d.bc=s.bc||"auto";d.av=s.av||"polos";d.anim=s.anim||"pop"}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.eff="dark"}</script>
 </head>
 <body>
@@ -95,10 +96,13 @@
         </div>
         <div id="rpb" class="rpb" hidden></div>
         <div class="nrm">
-          <button class="i" onclick="$('#atm').hidden=!$('#atm').hidden" title="Lampirkan" aria-label="Lampirkan"><i data-ic="clip"></i></button>
-          <input type="file" id="fi" hidden onchange="upl(this)">
-          <button class="i" onclick="stkOpen()" title="Stiker" aria-label="Stiker"><i data-ic="sticker"></i></button>
-          <input id="mi" placeholder="Ketik pesan" maxlength="2000" autocomplete="off" oninput="barSync();typingPing()" onkeydown="if(event.key==='Enter')send()">
+          <div class="cpl">
+            <button class="i" id="emb" type="button" onclick="emojiOpen()" title="Emoji" aria-label="Emoji"><i data-ic="smile"></i></button>
+            <button class="i" id="stkb" type="button" onclick="stkOpen()" title="Stiker" aria-label="Stiker"><i data-ic="sticker"></i></button>
+            <textarea id="mi" rows="1" placeholder="Ketik pesan" maxlength="2000" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter" oninput="barSync();typingPing()" onkeydown="miKey(event)"></textarea>
+            <button class="i" type="button" onclick="$('#atm').hidden=!$('#atm').hidden" title="Lampirkan" aria-label="Lampirkan"><i data-ic="clip"></i></button>
+            <input type="file" id="fi" hidden onchange="upl(this)">
+          </div>
           <button class="rb" id="mic" onclick="recStart()" aria-label="Rekam pesan suara"><i data-ic="mic"></i></button>
           <button class="rb" id="snd" onclick="send()" aria-label="Kirim" hidden><i data-ic="send"></i></button>
         </div>
@@ -183,5 +187,6 @@
 <script src="ui2.js"></script>
 <script src="ui3.js"></script>
 <script src="ui4.js"></script>
+<script src="ui5.js"></script>
 </body>
 </html>

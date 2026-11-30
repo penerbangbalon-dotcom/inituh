@@ -1,0 +1,157 @@
+/* ===== Orbit batch 5: tombol modern bergaya futuristik, kolom ketik, cincin & kartu status ===== */
+
+/* ---------- tombol dasar ---------- */
+button{
+  letter-spacing:.2px;
+  box-shadow:0 6px 18px rgba(59,130,246,.32),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .14s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,filter .2s,background .2s;
+}
+button:active{transform:scale(.94)}
+button.g{
+  background:rgba(255,255,255,.045);border:1px solid rgba(var(--g1),.34);color:var(--tx);box-shadow:none;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+button.g:hover{background:rgba(var(--g1),.1);border-color:rgba(var(--g1),.6);box-shadow:0 0 16px rgba(var(--g1),.22)}
+button.d{background:rgba(255,92,138,.06);border:1px solid rgba(255,92,138,.4);box-shadow:none}
+:root[data-eff=light] button.g{background:rgba(255,255,255,.7)}
+button.i{
+  width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;
+  background:transparent;box-shadow:none;transition:background .2s,color .2s,transform .14s,box-shadow .2s;
+}
+button.i:hover{background:rgba(var(--g1),.12);color:var(--n1);box-shadow:0 0 0 1px rgba(var(--g1),.35),0 0 14px rgba(var(--g1),.25)}
+button.i:active{background:rgba(var(--g1),.2);transform:scale(.88)}
+button.s{padding:6px 14px;font-size:14px}
+
+/* tombol bulat utama (kirim / rekam) */
+.rb{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,#22d3ee 0%,#3b82f6 45%,#a855f7 100%);
+  box-shadow:0 8px 22px rgba(124,77,255,.5),0 0 0 1px rgba(255,255,255,.22) inset,0 0 18px rgba(var(--g1),.35);
+}
+.rb .ic{width:22px;height:22px}
+#snd{animation:rbpop .22s cubic-bezier(.3,1.5,.5,1)}
+@keyframes rbpop{from{transform:scale(.6);opacity:0}}
+
+/* tombol melayang */
+.fab,.fab2{
+  border-radius:20px;
+  background:linear-gradient(135deg,#22d3ee 0%,#3b82f6 45%,#a855f7 100%);
+  box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 24px rgba(var(--g2),.5),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.fabt{
+  width:48px;height:48px;border-radius:16px;background:var(--card);border:1px solid rgba(var(--g1),.4);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 14px rgba(var(--g1),.22);
+}
+
+/* filter (chip) */
+.chips button{
+  background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:99px;padding:6px 16px;color:var(--mu);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.chips button.on{
+  background:linear-gradient(135deg,rgba(var(--g1),.2),rgba(var(--g2),.22));color:var(--tx);border-color:rgba(var(--g1),.6);
+  box-shadow:0 0 16px rgba(var(--g1),.28),inset 0 0 0 1px rgba(255,255,255,.06);
+}
+
+/* menu lampiran */
+.am{bottom:calc(100% + 8px);border-radius:24px}
+.am button i{width:52px;height:52px;box-shadow:0 8px 20px rgba(80,110,255,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* ---------- bilah bawah / rel ikon ---------- */
+#tabs button{border-radius:18px}
+#tabs button.on{box-shadow:inset 0 0 0 1px rgba(var(--g1),.5),0 0 18px rgba(var(--g1),.3)}
+@media(max-width:760px){
+  #tabs{padding:6px 6px 4px;background:linear-gradient(180deg,rgba(10,15,61,.92),rgba(7,11,46,.98));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  :root[data-eff=light] #tabs{background:rgba(255,255,255,.94)}
+  #tabs button{height:58px;box-shadow:none;position:relative;gap:3px;justify-content:center}
+  #tabs button.on{background:transparent;box-shadow:none;color:var(--tx)}
+  #tabs button i{position:relative;z-index:1}
+  #tabs button.on::before{
+    content:"";position:absolute;left:50%;top:6px;width:58px;height:32px;margin-left:-29px;border-radius:99px;
+    background:linear-gradient(135deg,rgba(var(--g1),.24),rgba(var(--g2),.3));
+    box-shadow:0 0 20px rgba(var(--g1),.4),inset 0 0 0 1px rgba(var(--g1),.5);
+  }
+  #tabs button.on svg{filter:drop-shadow(0 0 6px rgba(var(--g1),.9));color:var(--n1)}
+  #tabs button span{font-size:11px;font-weight:500}
+  #tabs button.on span{color:var(--n1);font-weight:600}
+}
+
+/* ---------- kolom ketik ala WhatsApp ---------- */
+.bar{padding:8px 10px}
+.bar .nrm{align-items:flex-end;gap:8px}
+.cpl{
+  flex:1;min-width:0;display:flex;align-items:flex-end;gap:0;padding:4px 6px;border-radius:26px;
+  background:var(--sel);border:1px solid var(--bd);transition:border-color .2s,box-shadow .2s;
+}
+.cpl:focus-within{border-color:rgba(var(--g1),.65);box-shadow:0 0 0 3px rgba(var(--g1),.13),0 0 20px rgba(var(--g1),.22)}
+.cpl button.i{width:38px;height:38px;flex:none;color:var(--mu)}
+.cpl button.i .ic{width:24px;height:24px}
+.cpl textarea{
+  flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:var(--tx);
+  font:inherit;line-height:1.35;padding:9px 4px;height:40px;max-height:140px;overflow-y:hidden;box-shadow:none;border-radius:0;
+  -webkit-appearance:none;appearance:none;
+}
+.cpl textarea::placeholder{color:var(--mu);opacity:.85}
+.cpl textarea::-webkit-scrollbar{width:3px}
+.bar .nrm .rb{flex:none;align-self:flex-end}
+
+/* ---------- cincin status pada foto profil ---------- */
+.av.hs{box-shadow:none!important;cursor:pointer}
+.av.hs::before{
+  content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
+  background:var(--sr,conic-gradient(#22d3ee,#3b82f6,#a855f7,#22d3ee));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+}
+.av.hs:not(.hs-seen)::before{filter:drop-shadow(0 0 4px rgba(var(--g1),.55))}
+.av.hs.xl::before{inset:-7px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px))}
+.it .av.hs{margin:5px}
+
+/* ---------- layar Status: deretan kartu ---------- */
+.stsec.first{margin-top:8px}
+.stcs{display:flex;gap:10px;overflow-x:auto;padding:6px 6px 14px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stcs::-webkit-scrollbar{display:none}
+.stc2{
+  position:relative;flex:none;width:112px;height:176px;border-radius:20px;overflow:hidden;cursor:pointer;scroll-snap-align:start;
+  background:var(--card);border:1px solid rgba(var(--g1),.32);box-shadow:0 8px 22px rgba(0,0,0,.4),0 0 16px rgba(var(--g2),.18);
+  transition:transform .15s,box-shadow .2s;
+}
+.stc2:active{transform:scale(.96)}
+.stc2.seen{border-color:var(--bd);box-shadow:0 6px 16px rgba(0,0,0,.3);filter:saturate(.75)}
+.stth{position:absolute;inset:0;background:var(--grad) center/cover no-repeat;display:grid;place-items:center}
+.stth video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.stth.tx{padding:10px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;color:#fff;overflow:hidden;word-break:break-word}
+.stth.ph{background-color:rgba(18,26,86,.8);background-size:cover;filter:blur(2px) brightness(.8);transform:scale(1.1)}
+.stsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,4,24,.5) 0%,transparent 38%,transparent 55%,rgba(2,4,24,.85) 100%);pointer-events:none}
+.stav2{position:absolute;left:8px;top:8px;line-height:0}
+.stav2 .strg{background:rgba(5,8,36,.55);border-radius:50%}
+.stp2{
+  position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#fff;border:2px solid #050824;box-shadow:0 0 10px rgba(var(--g1),.7);cursor:pointer;
+}
+.stp2 .ic{fill:#fff;width:14px;height:14px}
+.stnm{position:absolute;left:10px;right:8px;bottom:9px;color:#fff;font-weight:600;font-size:14px;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.9);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* lingkar "+" pada status saya */
+.stme .stplus{background:linear-gradient(135deg,#22d3ee,#3b82f6)}
+
+/* ---------- layar panggilan: panel tombol modern ---------- */
+.cc.cpanel{
+  background:linear-gradient(180deg,rgba(16,24,58,.92),rgba(8,12,34,.96));
+  border:1px solid rgba(var(--g1),.3);border-radius:36px;
+  box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 36px rgba(var(--g2),.22),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.cbn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;font-size:13px;color:#cfd8ff}
+.cbn i{
+  width:68px;height:68px;transition:transform .14s cubic-bezier(.3,1.4,.5,1),background .2s,box-shadow .2s;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.35);
+}
+.cbn i .ic{width:28px;height:28px}
+.cbn:active i{transform:scale(.9)}
+.cbn.on i{background:#fff;color:#0b1030;box-shadow:0 0 0 3px rgba(var(--g1),.35),0 0 26px rgba(var(--g1),.65)}
+.cbn.end i{background:linear-gradient(135deg,#ff4d6d,#e6003c);color:#fff;box-shadow:0 8px 24px rgba(255,45,85,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.ctop{background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.cb.ok{background:linear-gradient(135deg,#34f5a5,#22d3ee);box-shadow:0 0 28px rgba(52,245,165,.6)}
+.cb.no{background:linear-gradient(135deg,#ff4d6d,#e6003c)}
+@media(max-height:640px){.cbn i{width:54px;height:54px}}

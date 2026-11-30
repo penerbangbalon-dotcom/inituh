@@ -28,6 +28,7 @@ final class HeadlessSend {
     private final Handler h = new Handler(Looper.getMainLooper());
     private WebView w;
     private boolean fin;
+    private boolean ran;
 
     private HeadlessSend(Context c, String mode, String peer, String text, String mid, int nid, BroadcastReceiver.PendingResult pr) {
         this.c = c;
@@ -83,6 +84,8 @@ final class HeadlessSend {
             w.setWebViewClient(new WebViewClient() {
                 @Override
                 public void onPageFinished(WebView v, String url) {
+                    if (ran) return;
+                    ran = true;
                     v.evaluateJavascript(js, null);
                 }
             });
