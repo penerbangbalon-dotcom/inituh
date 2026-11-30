@@ -10,3 +10,8 @@
 1. Supabase → SQL Editor → jalankan **`perbaikan-status-v9.sql`** (musik + balasan status).
 2. Unggah ulang proyek ke GitHub/Vercel (file baru: `ui4.js`, `perbaikan-status-v9.sql`).
 3. APK: build ulang (versi 2.1) agar tombol notifikasi Android aktif. Tanpa APK baru, tombol hanya ada di versi web.
+
+## Tambahan: musik bawaan (folder `musik/`)
+- 8 lagu instrumental orisinal buatan sendiri (bebas hak cipta), ±2,7 MB total, di folder `musik/`.
+- Status hanya menyimpan `preset:<id>` — tidak memakai Storage Supabase. Browser/APK menyimpan file (cache 1 tahun lewat `vercel.json`).
+- Lagu dari file HP tetap bisa dipilih (maks. 5 MB, dan itu yang memakai Storage Supabase).

@@ -140,10 +140,38 @@ function stNew(){
     <input type="file" id="stfc" accept="image/*,video/*" capture="environment" hidden onchange="stPick(this)">`);
 }
 
+/* Lagu bawaan (folder musik/ di Vercel): status hanya menyimpan "preset:<id>", tanpa unggah ke Supabase */
+const PRESET=[
+  ["santai","Santai Sore","Lembut, piano santai"],["ceria","Hari Ceria","Riang, bertempo sedang"],
+  ["semangat","Semangat Pagi","Energik, beat cepat"],["lofi","Lo-fi Hujan","Santai ala lo-fi"],
+  ["malam","Malam Tenang","Pelan dan menenangkan"],["petualang","Petualangan","Berderap, penuh semangat"],
+  ["galau","Rindu","Syahdu dan haru"],["riang","Jalan-jalan","Ringan dan ceria"]
+];
+const presetUrl=id=>"musik/"+id+".mp3";
+let PVA=null,PVID="";
+function stPvStop(){if(PVA){try{PVA.pause()}catch{}PVA=null}PVID=""}
+function stMusicPicker(){
+  stPvStop();
+  uxOpen(uxHead("Pilih musik")
+    +PRESET.map(p=>`<div class="srow"><button class="i" type="button" id="pv-${p[0]}" onclick="stPreview('${p[0]}')" aria-label="Putar contoh">${ic("vol",22)}</button><div class="tx" onclick="stPresetPick('${p[0]}')" style="cursor:pointer"><b>${esc(p[1])}</b><span>${esc(p[2])}</span></div><button class="s" type="button" onclick="stPresetPick('${p[0]}')">Pilih</button></div>`).join("")
+    +`<div class="row" style="margin-top:10px"><button class="g sp" type="button" onclick="stBack()">Kembali</button></div>`);
+}
+function stPreview(id){
+  if(PVID===id){stPvStop();return}
+  stPvStop();PVID=id;PVA=new Audio(presetUrl(id));PVA.volume=.9;PVA.play().catch(()=>toast("Musik tidak bisa diputar."));
+  PVA.onended=()=>{PVID=""};
+}
+function stPresetPick(id){
+  stPvStop();const p=PRESET.find(x=>x[0]===id);if(!p||!STC)return;
+  if(STC.music&&STC.music.url&&STC.music.f)URL.revokeObjectURL(STC.music.url);
+  STC.music={preset:id,url:presetUrl(id),name:p[1]};STC.mstart=STC.mstart||0;stBack();
+}
+function stBack(){stPvStop();STC.kind==="text"?stComposeText():stCompose()}
+
 /* blok musik di layar membuat status */
 function stMusicHtml(){
   const m=STC.music;
-  if(!m)return `<button class="g stmadd" type="button" onclick="document.getElementById('stmf').click()">${ic("music",18)} Tambahkan musik</button><input type="file" id="stmf" accept="audio/*" hidden onchange="stMusicPick(this)">`;
+  if(!m)return `<button class="g stmadd" type="button" onclick="stMusicPicker()">${ic("music",18)} Pilih musik</button><button class="g stmadd" type="button" onclick="document.getElementById('stmf').click()">${ic("plus",18)} Dari file di HP</button><input type="file" id="stmf" accept="audio/*" hidden onchange="stMusicPick(this)">`;
   return `<div class="stmu"><span class="mi">${ic("music",18)}</span><input id="stmn" value="${esc(m.name)}" maxlength="60" aria-label="Judul musik" oninput="STC.music.name=this.value"><button class="i" type="button" onclick="stMusicDel()" aria-label="Hapus musik">${ic("close",18)}</button></div>
     <audio id="stma" src="${m.url}" controls preload="metadata"></audio>
     <div class="lk"><h4>Mulai putar dari menit</h4>${seg("mstart",[["0","0:00"],["15","0:15"],["30","0:30"],["60","1:00"],["90","1:30"]],String(STC.mstart||0),"stSet")}</div>${STC.kind==="video"?`<div class="mu" style="font-size:12px">Suara asli video dimatikan saat memakai musik.</div>`:""}`;
@@ -151,7 +179,7 @@ function stMusicHtml(){
 function stMusicPick(inp){
   const f=inp.files[0];inp.value="";if(!f||!STC)return;
   if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name))return toast("Pilih file audio (mp3, m4a, wav, ogg).");
-  if(f.size>10*1048576)return toast("Ukuran musik maksimal 10 MB.");
+  if(f.size>5*1048576)return toast("Ukuran musik maksimal 5 MB.");
   if(STC.music&&STC.music.url)URL.revokeObjectURL(STC.music.url);
   STC.music={f,url:URL.createObjectURL(f),name:f.name.replace(/\.[^.]+$/,"").slice(0,60)};
   STC.mstart=STC.mstart||0;
@@ -159,7 +187,7 @@ function stMusicPick(inp){
 }
 function stMusicDel(){
   if(!STC||!STC.music)return;
-  URL.revokeObjectURL(STC.music.url);STC.music=null;STC.mstart=0;
+  if(STC.music.f)URL.revokeObjectURL(STC.music.url);STC.music=null;STC.mstart=0;
   STC.kind==="text"?stComposeText():stCompose();
 }
 function stCompose(){
@@ -189,7 +217,8 @@ async function stPost(){
     if(u.error)return toast("Gagal unggah: "+u.error.message+sh2(u.error.message));
     type=c.f.type;
   }
-  if(c.music){
+  if(c.music&&c.music.preset){mpath="preset:"+c.music.preset}
+  else if(c.music){
     const ext=((c.music.f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"mp3").toLowerCase();
     mpath=`${me.id}/${crypto.randomUUID()}.${ext}`;
     const u=await sb.storage.from("stories").upload(mpath,c.music.f,{contentType:c.music.f.type||"audio/mpeg"});
@@ -201,13 +230,13 @@ async function stPost(){
   let note="";
   if(error&&mpath&&/music_/i.test(error.message)){
     /* kolom musik belum ada di database: kirim tanpa musik */
-    sb.storage.from("stories").remove([mpath]).then(()=>{},()=>{});
+    if(!/^preset:/.test(mpath))sb.storage.from("stories").remove([mpath]).then(()=>{},()=>{});
     delete row.music_path;delete row.music_name;delete row.music_start;mpath=null;
     ({error}=await sb.from("stories").insert(row));
     note=" Musik tidak ikut: jalankan perbaikan-status-v9.sql di Supabase.";
   }
-  if(error){if(path)sb.storage.from("stories").remove([path]);if(mpath)sb.storage.from("stories").remove([mpath]);return toast(error.message+sh2(error.message))}
-  if(c.url)URL.revokeObjectURL(c.url);if(c.music&&c.music.url)URL.revokeObjectURL(c.music.url);STC=null;
+  if(error){if(path)sb.storage.from("stories").remove([path]);if(mpath&&!/^preset:/.test(mpath))sb.storage.from("stories").remove([mpath]);return toast(error.message+sh2(error.message))}
+  if(c.url)URL.revokeObjectURL(c.url);if(c.music&&c.music.f&&c.music.url)URL.revokeObjectURL(c.music.url);STC=null;
   toast("Status terkirim. Hilang otomatis dalam 24 jam."+note);loadStories();
 }
 
@@ -258,7 +287,8 @@ function stAudStop(){
   if(STY&&STY.aud){try{STY.aud.pause();STY.aud.removeAttribute("src");STY.aud.load()}catch{}STY.aud=null}
 }
 async function stAudStart(s){
-  const u=await stUrl(s.music_path);
+  const pm=/^preset:(.+)$/.exec(s.music_path||"");
+  const u=pm?presetUrl(pm[1].replace(/[^a-z0-9_-]/gi,"")):await stUrl(s.music_path);
   if(!STY||STY.list[STY.i]!==s||!u)return;
   const a=new Audio(u),st=s.music_start||0;
   a.preload="auto";a.muted=STMUTE;STY.aud=a;
@@ -383,7 +413,7 @@ function stViewers(id){
 async function stDel(id){
   if(!confirm("Hapus status ini?"))return;
   const s=STO.find(x=>x.id===id);
-  const fps=[s&&s.file_path,s&&s.music_path].filter(Boolean);
+  const fps=[s&&s.file_path,s&&s.music_path].filter(x=>x&&!/^preset:/.test(x));
   if(fps.length)sb.storage.from("stories").remove(fps).then(()=>{},()=>{});
   const {error}=await sb.from("stories").delete().eq("id",id);
   if(error)return toast(error.message);
