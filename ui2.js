@@ -547,7 +547,7 @@ function pruneMute(){
   if(ch){sv("orbit-mute",[...MUTE]);sv("orbit-muteu",MUTEU);if(me)draw(true)}
 }
 setInterval(pruneMute,60000);pruneMute();
-togMute=function(id){
+togChatMute=function(id){
   if(MUTE.has(id)){
     MUTE.delete(id);delete MUTEU[id];sv("orbit-mute",[...MUTE]);sv("orbit-muteu",MUTEU);
     toast("Notifikasi diaktifkan.");draw(true);return;

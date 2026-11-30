@@ -255,7 +255,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String version() { return "4"; }
+        public String version() { return "5"; }
+
+        /** Nyalakan/matikan pengeras suara (speakerphone) saat panggilan. */
+        @JavascriptInterface
+        public void setSpeaker(boolean on) {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am != null) am.setSpeakerphoneOn(on);
+            } catch (Exception ignored) { }
+        }
 
         /** Unduh file (foto/video/dokumen) ke folder Download lewat DownloadManager. */
         @JavascriptInterface

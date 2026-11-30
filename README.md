@@ -105,3 +105,9 @@ Tampilan baru mengikuti logo Orbit (biru tua, cyan, ungu) dengan bubble neon unt
 - Pengaturan ala WhatsApp (`hubOpen()`): Akun & privasi, Obrolan, Notifikasi, Penyimpanan & data, Undang teman, Bantuan, Keluar.
 - Baru: tanda sudah dibaca (on/off), kontak diblokir + buka blokir, jangan ganggu (jam), getar, pratinjau pesan, bisukan 8 jam / 1 minggu / selalu, unduh otomatis media (Selalu / Wi-Fi / Jangan), kualitas foto kirim, ekspor obrolan, bersihkan cache.
 - Judul layar utama sekarang "Orbit".
+
+## Layar panggilan ala WhatsApp (ui3.js)
+- Tombol kecilkan (kiri atas) mengubah panggilan menjadi bilah hijau mengambang; ketuk untuk kembali.
+- Tombol tambah peserta (kanan atas): ajak teman lain saat panggilan berjalan (maks. 5 orang). Butuh `perbaikan-panggilan-tambah.sql`.
+- Avatar besar dan panel 6 tombol: Speaker, Video (nyala/mati kamera atau ubah suara jadi video), Senyapkan, Lainnya (tambah peserta, ganti kamera, keluaran suara, kirim pesan), Bagikan (berbagi layar bila didukung), Akhiri.
+- Speaker memakai `OrbitNative.setSpeaker` (APK baru) atau pemilih keluaran suara di browser.

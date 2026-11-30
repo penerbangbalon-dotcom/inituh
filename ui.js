@@ -58,7 +58,7 @@ function cmBuild(){
    +mi("nickOpen(peer)","Ubah nama kontak")
    +mi("csOpen()","Cari")
    +mi("togFav(peer)",FAV.has(peer)?"Hapus dari favorit":"Tambah ke favorit")
-   +mi("togMute(peer)",MUTE.has(peer)?"Aktifkan notifikasi":"Bisukan notifikasi")
+   +mi("togChatMute(peer)",MUTE.has(peer)?"Aktifkan notifikasi":"Bisukan notifikasi")
    +mi("openLook()","Tema obrolan")
    +mi("ttlOpen()","Pesan sementara"+(typeof TTL!=="undefined"&&TTL[peer]?" ("+ttlLabel(TTL[peer])+")":""))
    +mi("lockToggle([peer])",LOCKED.has(peer)?"Buka kunci obrolan":"Kunci obrolan")
@@ -79,7 +79,7 @@ async function readAll(){
 }
 
 /* ----- bisukan / arsip / bersihkan ----- */
-function togMute(id){
+function togChatMute(id){
   if(MUTE.has(id)){MUTE.delete(id);toast("Notifikasi diaktifkan.")}else{MUTE.add(id);toast("Notifikasi obrolan ini dibisukan di perangkat ini.")}
   sv("orbit-mute",[...MUTE]);draw(true);
 }

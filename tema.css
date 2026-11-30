@@ -266,3 +266,29 @@ input[type=time]{width:auto}
 .dlph{display:inline-flex;align-items:center;gap:10px;padding:14px 18px;border-radius:14px;background:var(--sel);color:var(--tx);box-shadow:none;border:1px dashed var(--bd);font-weight:500}
 .dlph span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
 .dlph small{color:var(--mu);font-size:11px;font-weight:400}
+
+/* ===== Layar panggilan ala WhatsApp ===== */
+.ov.cl.cv2 .ci{left:64px;right:64px;top:22px;text-align:center}
+.cl.cv2 .ci #cn{font-size:21px}
+.cl.cv2 .ci #cs{font-size:15px;margin-top:2px}
+.cl.cv2 #lv{top:78px}
+.cl.cv2 .grid.g1 .tile:not(.v) .tn,.cl.cv2 .grid.g1 .tile:not(.v) .ts{display:none}
+.cl.cv2 .grid.g1 .tile:not(.v){background:transparent;border:0}
+.cl.cv2 .grid.g1 .av.xl{width:min(58vw,250px);height:min(58vw,250px);font-size:80px;box-shadow:0 0 0 3px rgba(var(--g1),.55),0 0 34px rgba(var(--g2),.55),0 0 70px rgba(var(--g1),.25)}
+.cl.cv2 .grid{padding-bottom:300px}
+.cl.cv2 .grid.g1{padding-bottom:300px}
+.ctop{position:absolute;top:14px;z-index:6;width:52px;height:52px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:0}
+.ctop.l{left:14px}.ctop.r{right:14px}
+.cc.cpanel{left:14px;right:14px;bottom:max(3vh,14px);display:grid;grid-template-columns:repeat(3,1fr);gap:20px 8px;padding:22px 12px 16px;border-radius:34px;background:rgba(14,20,38,.93);border:1px solid rgba(var(--g2),.28);box-shadow:0 0 30px rgba(var(--g2),.18)}
+.cbn{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;box-shadow:none;border:0;color:#eaf0ff;padding:0;font-size:14px;font-weight:400}
+.cbn i{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-style:normal}
+.cbn.on i{background:#fff;color:#111}
+.cbn.end i{background:#e6003c;color:#fff}
+.cbn:active i{transform:scale(.94)}
+.cpill{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:99px;background:linear-gradient(90deg,#00a85a,#0891b2);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer}
+.cpill .pdot{width:10px;height:10px;border-radius:50%;background:#b6ffd6;box-shadow:0 0 10px #b6ffd6;animation:pdt 1.4s infinite}
+@keyframes pdt{50%{opacity:.35}}
+.cpill b{font-weight:600;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpill .sp{opacity:.9;font-size:14px;text-align:right;padding-right:4px}
+.cpill button{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#e6003c;color:#fff;box-shadow:none}
+@media(max-height:640px){.cbn i{width:54px;height:54px}.cc.cpanel{gap:12px 8px;padding:14px 10px 10px}.cl.cv2 .grid{padding-bottom:230px}}
