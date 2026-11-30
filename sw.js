@@ -2,14 +2,25 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
+/* Tombol pada notifikasi pesan: Balas (ketik langsung), Tandai dibaca, Hapus.
+   Service worker tidak punya sesi login, jadi pekerjaannya diteruskan ke jendela Orbit
+   (atau Orbit dibuka dengan parameter ?orbitact=...). */
 self.addEventListener("notificationclick", e => {
-  e.notification.close();
-  e.waitUntil(
-    self.clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
-      for (const c of list) if ("focus" in c) return c.focus();
-      return self.clients.openWindow("./");
-    })
-  );
+  const n = e.notification, d = n.data || {}, act = e.action || "";
+  n.close();
+  e.waitUntil((async () => {
+    const list = await self.clients.matchAll({type: "window", includeUncontrolled: true});
+    const msg = {t: "notifact", act: act || "open", peer: d.peer || "", mid: d.mid || "", text: e.reply || ""};
+    if (list.length) {
+      const c = list.find(x => x.visibilityState === "visible") || list[0];
+      c.postMessage(msg);
+      if (!act || act === "open") { if ("focus" in c) await c.focus(); }
+      return;
+    }
+    if (!act || act === "open") return self.clients.openWindow("./");
+    const q = new URLSearchParams({orbitact: act, peer: msg.peer, mid: msg.mid, text: msg.text});
+    return self.clients.openWindow("./?" + q.toString());
+  })());
 });
 
 self.addEventListener("push", e => {
@@ -29,7 +40,13 @@ self.addEventListener("push", e => {
       requireInteraction: !!d.call,
       vibrate: d.call ? [400, 200, 400, 200, 400] : [120],
       icon: "icon-192.png",
-      badge: "icon-192.png"
+      badge: "icon-192.png",
+      data: {peer: /^msg-/.test(d.tag || "") ? d.tag.slice(4) : "", mid: d.mid || ""},
+      actions: (!d.call && /^msg-/.test(d.tag || "")) ? [
+        {action: "reply", type: "text", title: "Balas", placeholder: "Ketik balasan…"},
+        {action: "read", title: "Tandai sudah dibaca"},
+        {action: "del", title: "Hapus"}
+      ] : []
     });
   })());
 });

@@ -42,6 +42,7 @@
         </activity>
 
         <receiver android:name=".ReplyReceiver" android:exported="false"/>
+        <receiver android:name=".NotifActionReceiver" android:exported="false"/>
 
         <service android:name=".OrbitMessagingService" android:exported="false">
             <intent-filter>

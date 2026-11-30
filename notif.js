@@ -137,7 +137,19 @@ async function pushTest(){
     const f=j.results?.[0];set("Gagal kirim ("+(f?.status||"?")+"): "+(f?.error||"tidak diketahui"));
   }catch(e){set("Gagal menghubungi server: "+e.message)}
 }
-navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.t==="resub")subscribePush()});
+navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.t==="resub")subscribePush();if(e.data?.t==="notifact")notifAct(e.data)});
+/* Tombol notifikasi web: Balas / Tandai sudah dibaca / Hapus (dari service worker atau parameter URL) */
+async function notifAct(o){
+  const go=async()=>{
+    if(!me)return setTimeout(go,600);
+    const peerId=o.peer;if(!peerId)return;
+    if(o.act==="reply"&&o.text&&typeof quickReply==="function"){const ok=await quickReply(peerId,o.text);toast(ok?"Balasan terkirim.":"Balasan gagal terkirim.")}
+    else if(o.act==="read"){await sb.from("messages").update({read_at:new Date().toISOString()}).eq("sender",peerId).eq("recipient",me.id).is("read_at",null);refresh&&refresh();toast("Ditandai sudah dibaca.")}
+    else if(o.act==="del"&&o.mid){if(typeof delMe==="function")delMe(o.mid)}
+  };
+  go();
+}
+(function(){try{const q=new URLSearchParams(location.search),a=q.get("orbitact");if(a&&!window.ORBIT_BG){history.replaceState(null,"",location.pathname);setTimeout(()=>notifAct({act:a,peer:q.get("peer")||"",mid:q.get("mid")||"",text:q.get("text")||""}),800)}}catch{}})();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)subscribePush()});
 /* Ajakan mengaktifkan notifikasi bila belum diizinkan */
 function notifBanner(){
@@ -149,9 +161,13 @@ function notifBanner(){
 
 /* ----- Notifikasi sistem ----- */
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-async function sysNotify(title,body,tag){
+async function sysNotify(title,body,tag,mid){
   if(!S.notif||!("Notification" in window)||Notification.permission!=="granted")return;
-  const o={body,tag,renotify:true};
+  const o={body,tag,renotify:true,icon:"icon-192.png",badge:"icon-192.png"};
+  if(/^msg-/.test(tag||"")){
+    o.data={peer:tag.slice(4),mid:mid||""};
+    o.actions=[{action:"reply",type:"text",title:"Balas",placeholder:"Ketik balasan…"},{action:"read",title:"Tandai sudah dibaca"},{action:"del",title:"Hapus"}];
+  }
   try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,o);return}}catch{}
   try{new Notification(title,o)}catch{}
 }
@@ -186,7 +202,7 @@ async function notifyMsg(m){
   if(peer===m.sender&&!away())return;
   const txt=((typeof LOCKED!=="undefined"&&LOCKED.has(m.sender))||S.prev===false)?"Pesan baru":lbl(m);
   if(S.snd)ding();
-  if(away())sysNotify(name,txt,"msg-"+m.sender);else toast("💬 "+name+": "+txt);
+  if(away())sysNotify(name,txt,"msg-"+m.sender,m.id);else toast("💬 "+name+": "+txt);
 }
 async function notifyFriend(r,kind){
   const key=r.id+":"+r.status;if(NF.has(key))return;NF.add(key);

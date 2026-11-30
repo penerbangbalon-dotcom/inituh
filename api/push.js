@@ -89,7 +89,7 @@ async function fcmToken() {
 async function sendFcm(token, p, ttl) {
   const sa = saJson(), at = await fcmToken();
   const data = p.cancel ? {type: "cancel", cid: String(p.cid || "")}
-    : {type: p.call ? "call" : "msg", title: String(p.title || "Orbit"), body: String(p.body || ""), tag: String(p.tag || "orbit"), cid: String(p.cid || "")};
+    : {type: p.call ? "call" : "msg", title: String(p.title || "Orbit"), body: String(p.body || ""), tag: String(p.tag || "orbit"), mid: String(p.mid || ""), cid: String(p.cid || "")};
   const r = await fetch("https://fcm.googleapis.com/v1/projects/" + sa.project_id + "/messages:send", {
     method: "POST", headers: {Authorization: "Bearer " + at, "Content-Type": "application/json"},
     body: JSON.stringify({message: {token, data, android: {priority: "HIGH", ttl: ttl + "s"}}})});
@@ -109,7 +109,7 @@ async function build(table, op, r) {
   if (table === "messages" && op === "INSERT") {
     if (/^📞 Panggilan (suara|video) ·/.test(r.body || "")) return null;
     const name = await nameOf(r.sender);
-    return {to: r.recipient, p: {title: name, body: r.file_path ? fileLabel(r) : (r.body || "Pesan baru"), tag: "msg-" + r.sender}, ttl: 86400};
+    return {to: r.recipient, p: {title: name, body: r.file_path ? fileLabel(r) : (r.body || "Pesan baru"), tag: "msg-" + r.sender, mid: r.id}, ttl: 86400};
   }
   if (table === "call_signals" && op === "INSERT" && r.kind === "invite") {
     if (Date.now() - new Date(r.created_at).getTime() > 40000) return null;

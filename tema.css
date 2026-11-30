@@ -292,3 +292,67 @@ input[type=time]{width:auto}
 .cpill .sp{opacity:.9;font-size:14px;text-align:right;padding-right:4px}
 .cpill button{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#e6003c;color:#fff;box-shadow:none}
 @media(max-height:640px){.cbn i{width:54px;height:54px}.cc.cpanel{gap:12px 8px;padding:14px 10px 10px}.cl.cv2 .grid{padding-bottom:230px}}
+
+/* ===== Batch 4: menu emoji, status ala WhatsApp, musik status ===== */
+:root{--emo:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+/* bar reaksi di menu pesan: selalu terlihat, tidak ikut gaya tombol menu */
+.rxq{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rxq::-webkit-scrollbar{display:none}
+.mact .rxq button{flex:none;width:46px;height:46px;margin:0;padding:0;display:grid;place-items:center;gap:0;font-size:26px;line-height:1;border-radius:50%;background:var(--sel);color:var(--tx);border:1px solid var(--bd);box-shadow:none;font-family:var(--emo);text-align:center}
+.mact .rxq button.on{outline:2px solid var(--n1);outline-offset:1px}
+.mact .rxq button.more{color:var(--mu);font-family:inherit}
+/* panel emoji */
+.emt{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}
+.emt::-webkit-scrollbar{display:none}
+.emt button{flex:none;background:transparent;color:var(--mu);border:1px solid var(--bd);box-shadow:none;padding:5px 12px;font-size:13.5px;font-weight:400}
+.emt button.on{color:var(--tx);border-color:var(--n1)}
+.emg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px;max-height:46vh;overflow-y:auto}
+.emg button{background:transparent;color:var(--tx);box-shadow:none;padding:6px 0;font-size:26px;line-height:1.2;border-radius:12px;font-family:var(--emo)}
+.emg button:hover{background:var(--sel);filter:none}
+#emb{flex:none}
+/* daftar status */
+#fab3{display:none!important}
+.strg{position:relative;flex:none;display:grid;place-items:center}
+.strg svg{position:absolute;inset:0}
+.strg .av{position:absolute;inset:6px;width:auto;height:auto;font-size:18px}
+.stv{align-items:center;gap:14px}
+.stme{position:relative;flex:none;line-height:0}
+.stplus{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;padding:0;display:grid;place-items:center;background:#25d366;color:#fff;border:2px solid var(--side);box-shadow:none;line-height:0}
+.stplus .ic{fill:#fff}
+.stsec{margin:16px 6px 4px;font-size:13px;color:var(--mu);font-weight:500}
+.hi2{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--sel);color:var(--n1);flex:none}
+.fabs{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:15}
+.fabs .fab2{position:static}
+.fabt{width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.fabt .ic{fill:currentColor}
+@media (max-width:720px){.fabs{bottom:14px}}
+/* penampil status */
+.sv .svh{gap:8px;padding:6px 10px 6px 4px}
+.sv .svh .sp{min-width:0}
+.sv .svh b{color:#fff}
+.sv .svh .i .ic,.sv .svin .i .ic{fill:#fff}
+.sv .svmu{display:flex;align-items:center;gap:8px;margin:2px auto 0;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.16);font-size:13px;max-width:80%;color:#fff}
+.sv .svmu[hidden]{display:none}
+.sv .svmu #svmun{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;flex:none}
+.eq i{width:3px;background:#fff;border-radius:2px;transform-origin:bottom;animation:eqb .9s infinite ease-in-out}
+.eq i:nth-child(1){height:6px}.eq i:nth-child(2){height:12px;animation-delay:.2s}.eq i:nth-child(3){height:8px;animation-delay:.4s}
+@keyframes eqb{50%{transform:scaleY(.4)}}
+.sv .svr{padding:6px 10px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.sv .svr[hidden]{display:none}
+.sv .svq{display:flex;justify-content:center;gap:4px}
+.sv .svq button{background:transparent;box-shadow:none;padding:2px 8px;font-size:26px;line-height:1.2;font-family:var(--emo);border-radius:12px}
+.sv .svin{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:3px 4px 3px 6px}
+.sv .svin input{flex:1;background:transparent;border:0;color:#fff;box-shadow:none;padding:8px 6px;min-width:0;outline:0}
+.sv .svin input::placeholder{color:rgba(255,255,255,.7)}
+.sv .svin .rb{flex:none}
+.sv .svf[hidden]{display:none}
+.svfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.svfx span{position:absolute;bottom:110px;font-size:34px;animation:svfly 1.7s ease-out forwards}
+@keyframes svfly{to{transform:translateY(-320px) scale(1.5);opacity:0}}
+/* musik di layar membuat status */
+.stmu{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;border:1px solid var(--bd);border-radius:14px;margin-top:8px}
+.stmu .mi{color:var(--n1);display:grid;flex:none}
+.stmu input{flex:1;min-width:0;background:transparent;border:0;box-shadow:none;padding:6px 4px;outline:0}
+#stma{width:100%;margin-top:6px;height:36px}
+.stmadd{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}

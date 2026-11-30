@@ -73,29 +73,51 @@ final class Notifier {
         m.notify(CALL_ID, n);
     }
 
+    private static Notification.Action act(Context c, String act, String label, String peer, String mid, int nid, int icon) {
+        Intent i = new Intent(c, NotifActionReceiver.class)
+                .setAction("id.orbit.obrolan." + act + "." + nid)
+                .putExtra("act", act)
+                .putExtra("peer", peer)
+                .putExtra("mid", mid)
+                .putExtra("nid", nid);
+        PendingIntent pi = PendingIntent.getBroadcast(c, (nid * 31) + act.hashCode(), i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Action.Builder(Icon.createWithResource(c, icon), label, pi).build();
+    }
+
     static void msg(Context c, Map<String, String> d) {
         NotificationManager m = nm(c);
         String tag = s(d, "tag", "msg");
+        String body = s(d, "body", "Pesan baru");
+        int nid = tag.hashCode();
         Notification.Builder b = new Notification.Builder(c, CH_MSG)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(s(d, "title", "Orbit"))
-                .setContentText(s(d, "body", "Pesan baru"))
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setCategory(Notification.CATEGORY_MESSAGE)
+                .setShowWhen(true)
                 .setAutoCancel(true)
-                .setContentIntent(open(c, false, tag.hashCode()));
-        /* Tombol "Balas" langsung dari notifikasi (hanya untuk pesan dari teman) */
+                .setContentIntent(open(c, false, nid));
+        /* Tombol Balas, Hapus, dan Tandai sudah dibaca (hanya untuk pesan dari teman) */
         if (tag.startsWith("msg-") && tag.length() > 4) {
+            String peer = tag.substring(4);
+            String mid = s(d, "mid", "");
+            /* 1) Balas: ketik langsung di notifikasi */
             Intent ri = new Intent(c, ReplyReceiver.class)
-                    .putExtra("peer", tag.substring(4))
-                    .putExtra("nid", tag.hashCode());
+                    .putExtra("peer", peer)
+                    .putExtra("nid", nid);
             int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-            PendingIntent rp = PendingIntent.getBroadcast(c, tag.hashCode(), ri, fl);
+            PendingIntent rp = PendingIntent.getBroadcast(c, nid, ri, fl);
             RemoteInput in = new RemoteInput.Builder(ReplyReceiver.KEY).setLabel("Balas").build();
-            Notification.Action act = new Notification.Action.Builder(
+            b.addAction(new Notification.Action.Builder(
                     Icon.createWithResource(c, R.drawable.ic_stat), "Balas", rp)
-                    .addRemoteInput(in).build();
-            b.addAction(act);
+                    .addRemoteInput(in).setAllowGeneratedReplies(true).build());
+            /* 2) Hapus: pesan disembunyikan dari perangkat ini dan notifikasi dibuang */
+            b.addAction(act(c, "del", "Hapus", peer, mid, nid, R.drawable.ic_stat));
+            /* 3) Tandai sudah dibaca: centang biru terkirim ke pengirim */
+            b.addAction(act(c, "read", "Tandai sudah dibaca", peer, mid, nid, R.drawable.ic_stat));
         }
-        m.notify(tag.hashCode(), b.build());
+        m.notify(nid, b.build());
     }
 }
