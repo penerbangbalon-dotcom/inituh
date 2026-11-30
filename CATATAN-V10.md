@@ -31,3 +31,11 @@ File diubah: `index.html`, `app.js` (1 baris), `MainActivity.java`, `HeadlessSen
 1. Unggah ulang proyek ke GitHub/Vercel (tidak perlu SQL baru).
 2. Bangun APK baru (versi 2.2) lewat GitHub Actions agar Speaker dan tombol notifikasi aktif.
 3. Muat ulang aplikasi (tutup penuh lalu buka) supaya `ui5.js` dan `tema5.css` terpakai.
+
+## 6. Kamera dalam obrolan (`ui6.js`, `tema6.css`)
+- Tombol kamera di kolom ketik (hilang saat sedang mengetik, seperti WhatsApp) dan item "Kamera" di menu lampiran.
+- Mode **Foto** dan **Video** (maks. 60 detik, suara ikut), tombol galeri, ganti kamera depan/belakang.
+- Pengaturan: flash (lampu kamera belakang bila didukung, layar putih untuk kamera depan), pewaktu 3/10 detik, garis bantu, kecerahan.
+- 14 filter ala TikTok: Asli, Cerah, Halus, Hangat, Dingin, Retro, Drama, Pudar, Mono, Noir, Neon, Cyber, Senja, Mimpi. Pilih di deretan bawah atau geser layar kiri/kanan. Filter ikut tersimpan di foto dan video.
+- Setelah ambil: layar tinjau dengan Ulangi / Kirim. Pengiriman memakai jalur unggah yang sama dengan lampiran (maks. 20 MB).
+- Tidak perlu APK baru: izin kamera dan mikrofon sudah ada.
