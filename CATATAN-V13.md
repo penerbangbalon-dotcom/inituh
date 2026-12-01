@@ -14,3 +14,16 @@ File diubah: `index.html`, `app.js`, `notif.js`, `sw.js`, `ui.js`, `ui6.js`, `te
 - Tambah kontak ada di dalam menu Kontak.
 - Kamera: bingkai "Utuh" (tanpa potongan) sebagai bawaan, bisa diubah ke "Penuh".
 - Tema: Pengaturan > Tema & tampilan > Galaxy Permen.
+
+## v14
+Kamera: gambar "play" sebelum kamera menyala dihilangkan (`ui6.js`, `tema6.css`, `MainActivity.java`).
+
+## v15
+Menu baru "Media & unduhan" (menu titik tiga di daftar obrolan dan di dalam obrolan), serta "Unduh" saat pesan media ditekan lama (`ui8.js`, `tema8.css`). Tidak perlu SQL atau APK baru khusus untuk fitur ini.
+
+## v16
+- Seru bareng (menu titik tiga di obrolan, atau lampiran > Seru): Kanvas Bareng, Tic-tac-toe, Suit, Stiker Wajah Planet, Peliharaan Orbit.
+- Orbit Teman: tombol planet di atas daftar obrolan, atau menu titik tiga.
+- Tanpa SQL baru. Kanvas dan permainan butuh kedua orang membuka ruang bersamaan (pengajak harus di ruang untuk permainan).
+- Susunan Orbit, skor, nama peliharaan tersimpan di perangkat masing-masing.
+- Di GitHub, unggah isi folder `inituh-main` (kurang dari 100 file), termasuk folder tersembunyi `.github`.

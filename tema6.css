@@ -58,3 +58,6 @@
 @media(max-width:380px){.cm-set{gap:6px}}
 
 .cam.ov{background:#000!important}
+/* sembunyikan gambar "play" bawaan Android sebelum kamera menyala */
+.cm-stage>video#camv{opacity:0}.cm-stage>video#camv.live{opacity:1}
+video#camv::-webkit-media-controls,video#camv::-webkit-media-controls-start-playback-button,video#camv::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}

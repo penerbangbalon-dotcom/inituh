@@ -36,7 +36,7 @@ function camEnsure(){
   if(cq("#cam"))return;
   document.body.insertAdjacentHTML("beforeend",`<div id="cam" class="ov cam" hidden>
     <div class="cm-stage" id="camst">
-      <video id="camv" autoplay playsinline muted></video>
+      <video id="camv" autoplay playsinline muted disableremoteplayback poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
       <div class="cm-tint" id="camtint"></div><div class="cm-vig" id="camvig"></div>
       <div class="cm-grid" id="camgrid" hidden></div>
       <div class="cm-fl" id="camfl"></div>
@@ -72,6 +72,8 @@ function camEnsure(){
     <input type="file" id="camgal" accept="image/*,video/*" hidden onchange="camGallery(this)">
   </div>`);
   cq("#camfs").innerHTML=CF.map((f,i)=>`<button class="cm-f" type="button" data-i="${i}" onclick="camPick(${i},true)"><span class="sw" style="filter:${f.f||"none"}"></span><small>${f.n}</small></button>`).join("");
+  cq("#camv").addEventListener("playing",()=>cq("#camv").classList.add("live"));
+  cq("#camv").addEventListener("emptied",()=>cq("#camv").classList.remove("live"));
   cq("#camv").addEventListener("resize",camFit);cq("#camv").addEventListener("loadedmetadata",camFit);addEventListener("resize",camFit);
   /* geser kiri/kanan pada layar = ganti filter, ketuk = tutup panel kecerahan */
   const st=cq("#camst");let x0=0,y0=0,on=false;
@@ -102,7 +104,7 @@ function camClose(){const c=cq("#cam");if(c)c.hidden=true}
 function camStopStream(){
   if(CM&&CM.stream){try{CM.stream.getTracks().forEach(t=>t.stop())}catch{}}
   if(CM){CM.stream=null;CM.track=null}
-  const v=cq("#camv");if(v)v.srcObject=null;
+  const v=cq("#camv");if(v){v.classList.remove("live");v.srcObject=null}
 }
 function camCleanup(){
   if(CM&&CM.rec){CM.rec.cancel=true;camRecStop()}
