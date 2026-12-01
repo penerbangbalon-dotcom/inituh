@@ -145,6 +145,7 @@ async function notifAct(o){
     const peerId=o.peer;if(!peerId)return;
     if(o.act==="reply"&&o.text&&typeof quickReply==="function"){const ok=await quickReply(peerId,o.text);toast(ok?"Balasan terkirim.":"Balasan gagal terkirim.")}
     else if(o.act==="read"){await sb.from("messages").update({read_at:new Date().toISOString()}).eq("sender",peerId).eq("recipient",me.id).is("read_at",null);refresh&&refresh();toast("Ditandai sudah dibaca.")}
+    else if(o.act==="mute"){if(typeof muteFromNotif==="function")muteFromNotif(peerId)}
     else if(o.act==="del"&&o.mid){if(typeof delMe==="function")delMe(o.mid)}
   };
   go();
@@ -166,7 +167,7 @@ async function sysNotify(title,body,tag,mid){
   const o={body,tag,renotify:true,icon:"icon-192.png",badge:"icon-192.png"};
   if(/^msg-/.test(tag||"")){
     o.data={peer:tag.slice(4),mid:mid||""};
-    o.actions=[{action:"reply",type:"text",title:"Balas",placeholder:"Ketik balasan…"},{action:"read",title:"Tandai sudah dibaca"},{action:"del",title:"Hapus"}];
+    o.actions=[{action:"reply",type:"text",title:"Balas",placeholder:"Ketik balasan…"},{action:"mute",title:"Senyapkan"},{action:"del",title:"Hapus"}];
   }
   try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,o);return}}catch{}
   try{new Notification(title,o)}catch{}
@@ -210,7 +211,7 @@ async function notifyFriend(r,kind){
   if(kind==="in"){
     const name=await who(r.requester);
     if(S.snd)ding();
-    if(away())sysNotify("Undangan pertemanan",name+" ingin berteman denganmu","fr-"+r.requester);else toast("👋 "+name+" mengundangmu berteman. Buka tab ➕ Tambah.");
+    if(away())sysNotify("Undangan pertemanan",name+" ingin berteman denganmu","fr-"+r.requester);else toast("👋 "+name+" mengundangmu berteman. Buka menu Kontak > Tambah kontak.");
   }else{
     const name=await who(r.addressee);
     if(S.snd)ding();

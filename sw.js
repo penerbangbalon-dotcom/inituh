@@ -2,7 +2,7 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
-/* Tombol pada notifikasi pesan: Balas (ketik langsung), Tandai dibaca, Hapus.
+/* Tombol pada notifikasi pesan: Balas (ketik langsung), Senyapkan, Hapus.
    Service worker tidak punya sesi login, jadi pekerjaannya diteruskan ke jendela Orbit
    (atau Orbit dibuka dengan parameter ?orbitact=...). */
 self.addEventListener("notificationclick", e => {
@@ -33,18 +33,28 @@ self.addEventListener("push", e => {
       const list = await self.clients.matchAll({type: "window", includeUncontrolled: true});
       if (list.some(c => c.visibilityState === "visible" && c.focused)) return;
     }
+    /* Obrolan yang disenyapkan: push wajib menampilkan notifikasi, jadi tampilkan tanpa suara dan getar */
+    let muted = false;
+    if (/^msg-/.test(d.tag || "")) {
+      try {
+        const r = await (await caches.open("orbit-mute")).match("/__mute");
+        const until = r ? (await r.json())[d.tag.slice(4)] : undefined;
+        muted = until === 0 || until > Date.now();
+      } catch {}
+    }
     await self.registration.showNotification(d.title || "Orbit", {
       body: d.body || "Pesan baru",
       tag: d.tag || "orbit",
-      renotify: true,
+      renotify: !muted,
       requireInteraction: !!d.call,
-      vibrate: d.call ? [400, 200, 400, 200, 400] : [120],
+      ...(muted ? {} : {vibrate: d.call ? [400, 200, 400, 200, 400] : [120]}),
       icon: "icon-192.png",
       badge: "icon-192.png",
       data: {peer: /^msg-/.test(d.tag || "") ? d.tag.slice(4) : "", mid: d.mid || ""},
+      silent: muted,
       actions: (!d.call && /^msg-/.test(d.tag || "")) ? [
         {action: "reply", type: "text", title: "Balas", placeholder: "Ketik balasan…"},
-        {action: "read", title: "Tandai sudah dibaca"},
+        {action: "mute", title: "Senyapkan"},
         {action: "del", title: "Hapus"}
       ] : []
     });

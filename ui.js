@@ -38,7 +38,7 @@ function lmBuild(){
   const n=inc().length;
   $("#lm").innerHTML=
     mi("openGroup()","Panggilan grup")
-   +mi("go('teman')","Tambah teman"+(n?`<span class="mu">${n}</span>`:""))
+   +mi("go('teman')","Tambah kontak"+(n?`<span class="mu">${n}</span>`:""))
    +mi("shareInvite()","Undang teman (link)")
    +mi("starOpen()","Pesan berbintang")
    +mi("readAll()","Baca semua")
@@ -196,7 +196,7 @@ function uiSync(){
     $("#sb-arc").title=ids.every(i=>ARC.has(i))?"Keluarkan dari arsip":"Arsipkan";
   }
   if(chip!=="lock"&&!(peer&&LOCKED.has(peer)))LOCKSEC=false;
-  $("#fab2").hidden=!(view==="chat"||view==="kontak")||n>0;
+  $("#fab2").hidden=view!=="chat"||n>0;
 }
 
 /* ----- cari di dalam obrolan ----- */
@@ -271,7 +271,7 @@ async function fwdSend(mid,to){
 }
 
 /* ----- Tema & tampilan ----- */
-const PAL=[["orbit","Orbit Neon",["#22d3ee","#3b82f6","#a855f7"]],["neonduo","Biru &amp; Pink",["#22d3ee","#6d5bff","#ff2bd6"]],["biruneon","Biru Neon",["#00f0ff","#00a2ff","#2563ff"]],["hijaunon","Hijau Neon",["#4dff9e","#00f56a","#00c853"]],["samudra","Samudra",["#2dd4bf","#0ea5e9","#3b82f6"]],["hutan","Hutan",["#34d399","#22c55e","#16a34a"]],["senja","Senja",["#fbbf24","#fb923c","#f43f5e"]],["sakura","Sakura",["#f9a8d4","#f472b6","#c084fc"]],["galaksi","Galaksi",["#a78bfa","#8b5cf6","#6366f1"]],["amoled","Hitam Pekat",["#22d3ee","#111111","#7c3aed"]]];
+const PAL=[["permen","Galaxy Permen",["#ff8fcf","#b18cff","#6ec8ff"]],["orbit","Orbit Neon",["#22d3ee","#3b82f6","#a855f7"]],["neonduo","Biru &amp; Pink",["#22d3ee","#6d5bff","#ff2bd6"]],["biruneon","Biru Neon",["#00f0ff","#00a2ff","#2563ff"]],["hijaunon","Hijau Neon",["#4dff9e","#00f56a","#00c853"]],["samudra","Samudra",["#2dd4bf","#0ea5e9","#3b82f6"]],["hutan","Hutan",["#34d399","#22c55e","#16a34a"]],["senja","Senja",["#fbbf24","#fb923c","#f43f5e"]],["sakura","Sakura",["#f9a8d4","#f472b6","#c084fc"]],["galaksi","Galaksi",["#a78bfa","#8b5cf6","#6366f1"]],["amoled","Hitam Pekat",["#22d3ee","#111111","#7c3aed"]]];
 const WALL=[["gradien","Gradien"],["polos","Polos"],["titik","Titik"],["garis","Garis"],["kotak","Kotak"],["bintang","Bintang"]];
 const FS=[["kecil","Kecil"],["sedang","Sedang"],["besar","Besar"]];
 const BUB=[["neon","Neon"],["datar","Datar"]];

@@ -281,7 +281,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String version() { return "6"; }
+        public String version() { return "7"; }
+
+        /** Obrolan yang dibisukan lewat tombol notifikasi (array JSON), sekali ambil. */
+        @JavascriptInterface
+        public String takeMutes() { return Mutes.take(MainActivity.this); }
+
+        /** Daftar obrolan yang dibisukan di aplikasi, agar notifikasi native ikut diam. */
+        @JavascriptInterface
+        public void setMutes(String json) { Mutes.set(MainActivity.this, json); }
 
         /** Nyalakan/matikan pengeras suara (speakerphone) saat panggilan. */
         @JavascriptInterface

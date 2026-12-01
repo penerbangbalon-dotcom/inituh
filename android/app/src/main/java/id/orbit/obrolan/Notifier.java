@@ -88,6 +88,8 @@ final class Notifier {
     static void msg(Context c, Map<String, String> d) {
         NotificationManager m = nm(c);
         String tag = s(d, "tag", "msg");
+        /* Obrolan yang dibisukan tidak memunculkan notifikasi */
+        if (tag.startsWith("msg-") && Mutes.isMuted(c, tag.substring(4))) return;
         String body = s(d, "body", "Pesan baru");
         int nid = tag.hashCode();
         Notification.Builder b = new Notification.Builder(c, CH_MSG)
@@ -99,7 +101,7 @@ final class Notifier {
                 .setShowWhen(true)
                 .setAutoCancel(true)
                 .setContentIntent(open(c, false, nid));
-        /* Tombol Balas, Hapus, dan Tandai sudah dibaca (hanya untuk pesan dari teman) */
+        /* Tombol Balas, Senyapkan, dan Hapus (hanya untuk pesan dari teman) */
         if (tag.startsWith("msg-") && tag.length() > 4) {
             String peer = tag.substring(4);
             String mid = s(d, "mid", "");
@@ -113,10 +115,10 @@ final class Notifier {
             b.addAction(new Notification.Action.Builder(
                     Icon.createWithResource(c, R.drawable.ic_stat), "Balas", rp)
                     .addRemoteInput(in).setAllowGeneratedReplies(true).build());
-            /* 2) Hapus: pesan disembunyikan dari perangkat ini dan notifikasi dibuang */
+            /* 2) Senyapkan: notifikasi dari obrolan ini dimatikan di perangkat ini */
+            b.addAction(act(c, "mute", "Senyapkan", peer, mid, nid, R.drawable.ic_stat));
+            /* 3) Hapus: pesan disembunyikan dari perangkat ini dan notifikasi dibuang */
             b.addAction(act(c, "del", "Hapus", peer, mid, nid, R.drawable.ic_stat));
-            /* 3) Tandai sudah dibaca: centang biru terkirim ke pengirim */
-            b.addAction(act(c, "read", "Tandai sudah dibaca", peer, mid, nid, R.drawable.ic_stat));
         }
         m.notify(nid, b.build());
     }

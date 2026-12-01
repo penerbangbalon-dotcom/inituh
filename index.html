@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="tema5.css">
 <link rel="stylesheet" href="tema6.css">
 <link rel="stylesheet" href="tema7.css">
+<link rel="stylesheet" href="tema8.css">
 <script>window.ORBIT_BG=/[?&]orbitbg=1/.test(location.search);try{var s=JSON.parse(localStorage.getItem("orbit-set")||"{}"),d=document.documentElement.dataset,t=s.theme||"dark";d.theme=t;d.eff=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;d.pal=s.pal||"orbit";d.wall=s.wall||"gradien";d.fs=s.fs||"sedang";d.bub=s.bub||"neon";d.bc=s.bc||"auto";d.av=s.av||"polos";d.anim=s.anim||"pop"}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.eff="dark"}</script>
 </head>
 <body>
@@ -34,8 +35,7 @@
     <button data-v="chat" onclick="go('chat')" title="Obrolan"><i data-ic="chat"></i><span>Obrolan</span><b class="bd" id="ub" hidden></b></button>
     <button data-v="status" onclick="go('status')" title="Status"><i data-ic="status"></i><span>Status</span><b class="bd" id="stb" hidden></b></button>
     <button data-v="calls" onclick="go('calls')" title="Panggilan"><i data-ic="phone"></i><span>Panggilan</span><b class="bd rd" id="mb" hidden></b></button>
-    <button data-v="kontak" onclick="go('kontak')" title="Kontak"><i data-ic="people"></i><span>Kontak</span></button>
-    <button data-v="teman" onclick="go('teman')" title="Tambah teman"><i data-ic="padd"></i><span>Tambah</span><b class="bd" id="nb" hidden></b></button>
+    <button data-v="kontak" onclick="go('kontak')" title="Kontak"><i data-ic="people"></i><span>Kontak</span><b class="bd" id="nb" hidden></b></button>
     <span class="grow"></span>
     <button class="rs" onclick="hubOpen()" title="Pengaturan"><i data-ic="gear"></i><span>Setelan</span></button>
     <button data-v="prof" class="rp" onclick="go('prof')" title="Profil"><span id="me"></span></button>
@@ -200,5 +200,6 @@
 <script src="ui5.js"></script>
 <script src="ui6.js"></script>
 <script src="ui7.js"></script>
+<script src="ui8.js"></script>
 </body>
 </html>

@@ -50,6 +50,7 @@ function camEnsure(){
       <div class="cm-set">
         <button class="cm-b" id="camflb" type="button" onclick="camFlash()" aria-label="Flash"></button>
         <button class="cm-b" id="camtmb" type="button" onclick="camTimer()" aria-label="Pewaktu">${ic("timer",24)}<em id="camtmv"></em></button>
+        <button class="cm-b" id="camrab" type="button" onclick="camRatio()" aria-label="Ukuran bingkai"></button>
         <button class="cm-b" id="camgdb" type="button" onclick="camGrid()" aria-label="Garis bantu">${ic("grid",22)}</button>
         <button class="cm-b" id="cambrb" type="button" onclick="camBrTog()" aria-label="Kecerahan">${ic("sun",24)}</button>
       </div>
@@ -71,6 +72,7 @@ function camEnsure(){
     <input type="file" id="camgal" accept="image/*,video/*" hidden onchange="camGallery(this)">
   </div>`);
   cq("#camfs").innerHTML=CF.map((f,i)=>`<button class="cm-f" type="button" data-i="${i}" onclick="camPick(${i},true)"><span class="sw" style="filter:${f.f||"none"}"></span><small>${f.n}</small></button>`).join("");
+  cq("#camv").addEventListener("resize",camFit);cq("#camv").addEventListener("loadedmetadata",camFit);addEventListener("resize",camFit);
   /* geser kiri/kanan pada layar = ganti filter, ketuk = tutup panel kecerahan */
   const st=cq("#camst");let x0=0,y0=0,on=false;
   st.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;on=true});
@@ -91,7 +93,7 @@ async function camOpen(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast("Kamera butuh HTTPS dan browser yang mendukung.");
   camEnsure();
   const keep=CM||{};
-  CM={facing:keep.facing||"environment",flash:keep.flash||"off",timer:keep.timer||0,grid:!!keep.grid,mode:"foto",fid:keep.fid||"normal",bright:keep.bright||1};
+  CM={facing:keep.facing||"environment",flash:keep.flash||"off",timer:keep.timer||0,grid:!!keep.grid,full:!!keep.full,mode:"foto",fid:keep.fid||"normal",bright:keep.bright||1};
   cq("#atm")&&(cq("#atm").hidden=true);
   cq("#cam").hidden=false;camRevOff();camUI();
   try{await camStart()}catch(e){console.warn("kamera",e);toast("Tidak bisa membuka kamera. Izinkan akses kamera.");camClose()}
@@ -110,7 +112,7 @@ function camCleanup(){
 async function camStart(){
   camStopStream();
   let s;
-  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:CM.facing},width:{ideal:1280},height:{ideal:1280}},audio:false})}
+  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:CM.facing},width:{ideal:1920},height:{ideal:1440}},audio:false})}
   catch(e){s=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
   if(cq("#cam").hidden){s.getTracks().forEach(t=>t.stop());return}
   CM.stream=s;CM.track=s.getVideoTracks()[0];
@@ -119,8 +121,25 @@ async function camStart(){
   CM.caps=(CM.track.getCapabilities&&CM.track.getCapabilities())||{};
   const v=cq("#camv");v.srcObject=s;v.style.transform=CM.front?"scaleX(-1)":"none";
   try{await v.play()}catch{}
-  camApply();camUI();
+  /* mulai dari sudut pandang terlebar kamera utama, tanpa zoom */
+  if(CM.caps.zoom){
+    const z=Math.max(CM.caps.zoom.min,Math.min(CM.caps.zoom.max,1));
+    try{await CM.track.applyConstraints({advanced:[{zoom:z}]})}catch{}
+  }
+  camApply();camUI();camFit();
 }
+
+/* ----- bingkai pratinjau: "utuh" = seluruh gambar kamera (tidak dipotong), "penuh" = memenuhi layar ----- */
+function camFit(){
+  const st=cq("#camst"),v=cq("#camv"),c=cq("#cam");if(!st||!v||!CM)return;
+  st.style.cssText="";
+  const W=c.clientWidth,H=c.clientHeight,vw=v.videoWidth,vh=v.videoHeight;
+  if(CM.full||CM.res||!vw||!vh||!W||!H)return;
+  const k=Math.min(W/vw,H/vh),w=vw*k,h=vh*k;
+  /* sedikit di atas tengah supaya tidak tertutup tombol bawah */
+  st.style.cssText=`inset:auto;left:${(W-w)/2}px;top:${(H-h)*.3}px;width:${w}px;height:${h}px`;
+}
+function camRatio(){if(CM.rec||CM.busy)return;CM.full=!CM.full;camUI();camFit()}
 
 /* ----- filter ----- */
 const camF=()=>CF.find(f=>f.id===CM.fid)||CF[0];
@@ -159,6 +178,7 @@ function camUI(){
   if(!CM)return;
   const fb=cq("#camflb");fb.innerHTML=ic(CM.flash==="on"?"bolt":"boltoff",24);fb.classList.toggle("on",CM.flash==="on");
   cq("#camtmv").textContent=CM.timer?CM.timer+"d":"";cq("#camtmb").classList.toggle("on",!!CM.timer);
+  cq("#camrab").textContent=CM.full?"Penuh":"Utuh";
   cq("#camgdb").classList.toggle("on",CM.grid);cq("#camgrid").hidden=!CM.grid;
   cq("#cambrb").classList.toggle("on",CM.bright!==1);
   document.querySelectorAll("#cam .cm-md button").forEach(b=>b.classList.toggle("on",b.dataset.m===CM.mode));
@@ -291,10 +311,10 @@ function camShowReview(blob,kind){
   const im=cq("#camimg"),vv=cq("#camrvv");
   if(kind==="image"){im.src=CM.res.url;im.hidden=false;vv.hidden=true}
   else{vv.src=CM.res.url;vv.hidden=false;im.hidden=true;try{vv.play()}catch{}}
-  cq("#camrev").hidden=false;cq("#cambot").hidden=true;cq("#camtop").hidden=true;cq("#cambr").hidden=true;
+  cq("#camrev").hidden=false;cq("#cambot").hidden=true;cq("#camtop").hidden=true;cq("#cambr").hidden=true;camFit();
   /* beri tombol close di tinjauan lewat tombol Ulangi */
 }
-function camRetake(){camRevOff();camUI()}
+function camRetake(){camRevOff();camUI();camFit()}
 function camGallery(inp){
   const f=inp.files[0];inp.value="";if(!f)return;
   const kind=f.type.startsWith("video/")?"video":f.type.startsWith("image/")?"image":null;

@@ -6,8 +6,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Toast;
 
-/** Menangani tombol "Hapus" dan "Tandai sudah dibaca" pada notifikasi pesan. */
+/** Menangani tombol "Senyapkan" dan "Hapus" pada notifikasi pesan. */
 public class NotifActionReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(final Context ctx, Intent i) {
@@ -17,6 +18,13 @@ public class NotifActionReceiver extends BroadcastReceiver {
         final int nid = i.getIntExtra("nid", 0);
         if (act == null || peer == null) return;
         final NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        /* Senyapkan cukup disimpan di perangkat, tidak perlu memuat aplikasi */
+        if ("mute".equals(act)) {
+            Mutes.mute(ctx, peer);
+            nm.cancel(nid);
+            Toast.makeText(ctx, "Notifikasi obrolan ini disenyapkan", Toast.LENGTH_SHORT).show();
+            return;
+        }
         /* Notifikasi langsung hilang supaya terasa cepat; pekerjaan sebenarnya berjalan di latar */
         if ("del".equals(act)) nm.cancel(nid);
         final PendingResult pr = goAsync();
