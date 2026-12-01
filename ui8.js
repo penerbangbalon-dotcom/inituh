@@ -262,6 +262,84 @@ function kvOpen(room,friend){
   mark();paint();
 }
 
+/* ----- Suara permainan: dibuat langsung dengan Web Audio (tanpa file, tanpa internet) ----- */
+const SND=(()=>{
+  let ac=null,bus=null,fx=null,timer=0,step=0,next=0;
+  const pref=Object.assign({music:true,sfx:true},sget("orbit-snd",{}));
+  function ctx(){
+    const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+    if(!ac){ac=new A();fx=ac.createGain();fx.gain.value=.9;fx.connect(ac.destination)}
+    if(ac.state==="suspended")ac.resume().catch(()=>{});
+    return ac;
+  }
+  /* satu nada: frekuensi, mulai, lama, jenis gelombang, keras, keluaran, geser ke frekuensi */
+  function tone(f,t,d,type,vol,out,to){
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+    if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.03);
+  }
+  const FX={
+    taruh:t=>tone(520,t,.13,"triangle",.28,fx,880),
+    lawan:t=>tone(400,t,.15,"triangle",.24,fx,260),
+    pilih:t=>{tone(660,t,.08,"square",.1,fx);tone(990,t+.07,.1,"square",.1,fx)},
+    buka:t=>tone(220,t,.28,"sawtooth",.09,fx,880),
+    menang:t=>{[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.2,"square",.13,fx));tone(1319,t+.46,.45,"triangle",.24,fx)},
+    kalah:t=>[440,370,311,233].forEach((f,i)=>tone(f,t+i*.16,.24,"triangle",.22,fx)),
+    seri:t=>{tone(440,t,.16,"triangle",.22,fx);tone(440,t+.2,.26,"triangle",.22,fx)}
+  };
+  /* musik latar bertema luar angkasa: 4 akor, 8 ketukan per akor */
+  const CH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]],ARP=[0,1,2,3,2,1,3,2],BEAT=.27;
+  function tick(){
+    if(!bus)return;
+    while(next<ac.currentTime+.35){
+      const c=CH[(step>>3)%4],i=step%8;
+      tone(c[ARP[i]]*2,next,.24,"triangle",.07,bus);
+      if(i===0){tone(c[0]/2,next,BEAT*7,"sine",.13,bus);c.slice(1,3).forEach(f=>tone(f,next,BEAT*7,"sine",.025,bus))}
+      if(i===6&&(step>>3)%2)tone(c[2]*4,next,.5,"sine",.03,bus);
+      step++;next+=BEAT;
+    }
+  }
+  function stopMusic(){
+    clearInterval(timer);timer=0;
+    if(bus){const b=bus;bus=null;b.gain.setTargetAtTime(.0001,ac.currentTime,.04);setTimeout(()=>b.disconnect(),400)}
+  }
+  let wanted=false;
+  /* musik diam saat aplikasi di latar atau saat ada panggilan */
+  const busy=()=>document.hidden||$("#cl")?.hidden===false;
+  function sync(){
+    const on=wanted&&pref.music&&!busy();
+    if(on&&!bus&&ctx()){bus=ac.createGain();bus.gain.value=.8;bus.connect(ac.destination);step=0;next=ac.currentTime+.08;timer=setInterval(tick,90);tick()}
+    else if(!on&&bus)stopMusic();
+  }
+  let watch=0;
+  document.addEventListener("visibilitychange",sync);
+  /* browser baru mengizinkan suara setelah layar disentuh */
+  document.addEventListener("pointerdown",()=>{if(wanted)ctx()},true);
+  return {
+    pref,
+    play(n){if(pref.sfx&&!busy()&&ctx())FX[n](ac.currentTime+.01)},
+    start(){wanted=true;clearInterval(watch);watch=setInterval(sync,700);sync()},
+    stop(){wanted=false;clearInterval(watch);stopMusic()},
+    toggle(k){pref[k]=!pref[k];sput("orbit-snd",pref);ctx();sync();if(k==="sfx"&&pref.sfx)this.play("pilih")},
+    playing:()=>!!bus
+  };
+})();
+/* bunyikan efek sesuai perubahan keadaan permainan */
+function gmSound(g,prev,s,my){
+  if(!prev||!s)return;
+  if(prev.rid!==s.rid)return SND.play("buka");
+  let end=prev.win===null&&s.win!==null;
+  if(g==="ttt"){
+    const i=s.b.findIndex((v,i)=>v!==null&&prev.b[i]===null);
+    if(i>=0)SND.play(s.b[i]===my?"taruh":"lawan");
+  }else{
+    if(prev.pick[my]===null&&s.pick[my]!==null)SND.play("pilih");
+    if(end)SND.play("buka");
+  }
+  if(end)setTimeout(()=>SND.play(s.win===2?"seri":s.win===my?"menang":"kalah"),g==="ttt"?220:320);
+}
+
 /* ----- B. Main di Chat: tuan rumah (pengajak) menyimpan keadaan permainan ----- */
 const GMS={};
 const SUIT=["✊","✋","✌️"];
@@ -284,7 +362,13 @@ function gmApply(g,s,who,a){
 function gmOpen(g,room,friend,host){
   const my=host?0:1;
   let s=host?(GMS[room]||(GMS[room]=gmNew(0))):null,net;
-  funOpen(INVN[g][1]+" · "+nm(friend),`<div class="gm" id="gm"></div>`,()=>net&&net.close());
+  let prev=null;
+  funOpen(INVN[g][1]+" · "+nm(friend),`<div class="kvt" id="gmsnd"></div><div class="gm" id="gm"></div>`,()=>{SND.stop();net&&net.close()});
+  const sndBar=()=>{
+    $("#gmsnd").innerHTML=[["music","🎵 Musik"],["sfx","🔊 Efek"]].map(([k,n])=>`<button type="button" class="g s sndb${SND.pref[k]?" on":""}" data-k="${k}" aria-pressed="${SND.pref[k]}">${n}: ${SND.pref[k]?"nyala":"mati"}</button>`).join("");
+    $("#gmsnd").querySelectorAll("button").forEach(b=>b.onclick=()=>{SND.toggle(b.dataset.k);sndBar()});
+  };
+  sndBar();SND.start();
   /* pilihan suit lawan disembunyikan sampai keduanya memilih */
   const share=()=>net.send({t:"st",s:{...s,pick:s.win===null?[s.pick[0]===null?null:-1,s.pick[1]]:s.pick}});
   const score=()=>{
@@ -301,6 +385,8 @@ function gmOpen(g,room,friend,host){
     const el=$("#gm");if(!el)return;
     if(!s){el.innerHTML=`<div class="gmw">🛰️<p>Menunggu ${esc(nm(friend))} membuka ruang…</p></div>`;return}
     const c=score();
+    /* salinan keadaan, untuk mengetahui apa yang baru berubah */
+    gmSound(g,prev,s,my);prev={rid:s.rid,win:s.win,b:s.b.slice(),pick:s.pick.slice()};
     const res=s.win===null?"":s.win===2?"Seri! 🤝":s.win===my?"Kamu menang! 🎉":nm(friend)+" menang 🌟";
     let h=`<div class="gms"><div><b>${c.m}</b><span>Kamu</span></div><div><b>${c.s}</b><span>Seri</span></div><div><b>${c.k}</b><span class="ell">${esc(nm(friend))}</span></div></div>`;
     if(g==="ttt"){

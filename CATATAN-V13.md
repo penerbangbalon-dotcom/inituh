@@ -27,3 +27,6 @@ Menu baru "Media & unduhan" (menu titik tiga di daftar obrolan dan di dalam obro
 - Tanpa SQL baru. Kanvas dan permainan butuh kedua orang membuka ruang bersamaan (pengajak harus di ruang untuk permainan).
 - Susunan Orbit, skor, nama peliharaan tersimpan di perangkat masing-masing.
 - Di GitHub, unggah isi folder `inituh-main` (kurang dari 100 file), termasuk folder tersembunyi `.github`.
+
+## v17
+Tic-tac-toe dan Suit kini punya musik latar dan efek suara (bisa dimatikan terpisah). Dibuat dengan Web Audio, tanpa file tambahan. File diubah: `ui8.js`, `tema8.css`.
