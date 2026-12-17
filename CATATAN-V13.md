@@ -30,3 +30,13 @@ Menu baru "Media & unduhan" (menu titik tiga di daftar obrolan dan di dalam obro
 
 ## v17
 Tic-tac-toe dan Suit kini punya musik latar dan efek suara (bisa dimatikan terpisah). Dibuat dengan Web Audio, tanpa file tambahan. File diubah: `ui8.js`, `tema8.css`.
+
+## v18
+- Hapus/bersihkan obrolan: obrolan hilang dari tab Obrolan (seperti WhatsApp), kontak tetap ada di tab Kontak. Kontak tanpa pesan muncul lagi di daftar obrolan saat dicari atau setelah ada pesan baru. Tombol obrolan baru kini membuka Kontak (`ui.js`, `index.html`).
+- Panggilan video: video lawan bicara memenuhi seluruh layar, tombol melayang di atasnya (`tema9.css`, `ui9.js`).
+- Tema Galaxy Permen: layar telepon tidak lagi tembus pandang sehingga tidak tertimpa tulisan daftar obrolan. Bilah panggilan yang dikecilkan juga tidak menutupi judul lagi (`tema9.css`, `ui9.js`).
+- File baru: `tema9.css`, `ui9.js`. Tidak perlu SQL atau APK baru (cukup unggah ke GitHub, Vercel memperbarui web).
+
+## v19
+Lupa kata sandi lewat email: tombol "Lupa kata sandi?" di layar masuk, lalu form kata sandi baru setelah link dari email dibuka (`ui10.js`, `index.html`).
+Wajib di Supabase: Authentication > URL Configuration, isi Site URL dan Redirect URLs dengan `https://orbit-obrolan.vercel.app`.

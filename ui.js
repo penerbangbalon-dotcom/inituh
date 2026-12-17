@@ -149,7 +149,11 @@ async function selRead(){
 vChat=function(){
   const q=($("#gq")?.value||"").trim().toLowerCase();
   let l=friends().map(id=>({id,last:M.find(x=>x.sender===id||x.recipient===id),un:M.filter(x=>x.sender===id&&x.recipient===me.id&&!x.read_at).length}));
-  if(!l.length)return `<div class="card mu">Belum ada teman. Ketuk tombol obrolan baru di kanan bawah, lalu masukkan kode atau username temanmu.</div>`;
+  if(!l.length)return `<div class="card mu">Belum ada teman. Buka menu Kontak, lalu ketuk Tambah kontak untuk mencari teman lewat kode atau username.</div>`;
+  /* ala WhatsApp: obrolan yang dihapus/dibersihkan hilang dari daftar, kontaknya tetap ada di menu Kontak.
+     Kontak tanpa pesan hanya muncul saat dicari atau saat obrolannya sedang dibuka. */
+  l=l.filter(x=>x.last||peer===x.id||q);
+  if(!l.length)return `<div class="card mu">Belum ada obrolan. Ketuk tombol obrolan baru di kanan bawah, lalu pilih kontak untuk mulai mengobrol.</div>`;
   if(chip==="lock"&&!LOCKSEC)chip="all";
   const lockN=l.filter(x=>LOCKED.has(x.id)).length;
   l=chip==="lock"?l.filter(x=>LOCKED.has(x.id)):l.filter(x=>!LOCKED.has(x.id));

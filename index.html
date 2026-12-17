@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="tema6.css">
 <link rel="stylesheet" href="tema7.css">
 <link rel="stylesheet" href="tema8.css">
+<link rel="stylesheet" href="tema9.css">
 <script>window.ORBIT_BG=/[?&]orbitbg=1/.test(location.search);try{var s=JSON.parse(localStorage.getItem("orbit-set")||"{}"),d=document.documentElement.dataset,t=s.theme||"dark";d.theme=t;d.eff=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;d.pal=s.pal||"orbit";d.wall=s.wall||"gradien";d.fs=s.fs||"sedang";d.bub=s.bub||"neon";d.bc=s.bc||"auto";d.av=s.av||"polos";d.anim=s.anim||"pop"}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.eff="dark"}</script>
 </head>
 <body>
@@ -28,6 +29,7 @@
   <input id="pw" type="password" placeholder="Kata sandi (min. 6 karakter)" autocomplete="current-password">
   <button id="ab" onclick="auth()">Masuk</button>
   <button class="g" id="at" onclick="mode()">Belum punya akun? Daftar</button>
+  <button class="g" id="af" onclick="lupaOpen()">Lupa kata sandi?</button>
 </div>
 
 <div id="app" hidden>
@@ -44,7 +46,7 @@
     <div class="top">
       <h2 class="sp" id="ttl">Obrolan</h2>
       <button class="i" data-pop onclick="togPop('lm',lmBuild,event)" title="Menu" aria-label="Menu"><i data-ic="more"></i></button>
-      <button class="fab" onclick="go('teman')" title="Obrolan baru" aria-label="Obrolan baru"><i data-ic="newchat"></i></button>
+      <button class="fab" onclick="go('kontak')" title="Obrolan baru" aria-label="Obrolan baru"><i data-ic="newchat"></i></button>
       <div id="lm" class="pop" hidden></div>
       <div id="selbar" class="selbar" hidden>
         <button class="i" onclick="clearSel()" aria-label="Batal pilih"><i data-ic="back"></i></button>
@@ -67,7 +69,7 @@
       </div>
     </div>
     <div class="body" id="main"></div>
-    <button class="fab2" id="fab2" onclick="go('teman')" title="Obrolan baru" aria-label="Obrolan baru"><i data-ic="newchat"></i></button>
+    <button class="fab2" id="fab2" onclick="go('kontak')" title="Obrolan baru" aria-label="Obrolan baru"><i data-ic="newchat"></i></button>
   </div>
   <div class="pane">
     <div id="ph" class="ph"><img src="icon-192.png" alt="" class="logo"><div>Orbit</div><div class="mu">Pilih obrolan untuk mulai mengobrol</div></div>
@@ -201,5 +203,7 @@
 <script src="ui6.js"></script>
 <script src="ui7.js"></script>
 <script src="ui8.js"></script>
+<script src="ui9.js"></script>
+<script src="ui10.js"></script>
 </body>
 </html>
